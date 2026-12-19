@@ -3,241 +3,141 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>多伦多生活成本计算器</title>
-<meta name="claude:search" content="一个估算住在多伦多各区每月最低支出的网页计算器。选择合租或独居、开车或坐公交，在示意地图上放置自己的通勤地点，页面自动算出各区的房租、交通、吃饭和其他开销并排名。每个价格都标了来源和日期，可以手动改。界面是圆角卡片、柔和配色和扁平插画的手机系统设置风格。">
+<title>多伦多生活成本模拟器</title>
+<meta name="claude:search" content="一个模拟在多伦多生活一个月要花多少钱的小游戏式网页。先用四张卡片选身份、去哪、怎么住、开不开车，马上看到各区每月支出；再过一天、快进一个月做几个剧情选择，最后拿到称号和可分享的结果卡。价格都标了来源，可在高级设置里改。圆角卡片、柔和配色和扁平插画的手机界面风格。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#f2f3f7,#000);--card:light-dark(#fff,#17171a);--ink:light-dark(#1a1a1e,#f1f1f4);--sub:light-dark(#6b6d76,#9a9ca5);
 --line:light-dark(#e6e7ec,#2a2a2f);--field:light-dark(#f2f3f7,#242428);--acc:light-dark(#2f7cf6,#4c93ff);--accsoft:light-dark(#e6f0ff,#14233d);
---s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#f2a600,#d28e05);
+--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--s4:light-dark(#f2a600,#d28e05);--s5:light-dark(#6a4ce2,#9887ef);
 --sky:light-dark(#dcebff,#0f1a2e);--hill:light-dark(#bcd8ff,#1b2c4a);--bld:light-dark(#8fb6f2,#2b4470);--bld2:light-dark(#6d9be6,#36558a);
---land:light-dark(#eef3ea,#1a1f1a);--lake:light-dark(#cfe3ff,#12233f);--mod:light-dark(#b45309,#f0a14a)}
+--land:light-dark(#eef3ea,#1a1f1a);--lake:light-dark(#cfe3ff,#12233f);--mod:light-dark(#b45309,#f0a14a);--good:light-dark(#0a7d4f,#3fcf8e)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
-.wrap{max-width:1080px;margin:0 auto;padding:0 16px 48px}
-header{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:end;padding:56px 8px 24px;min-height:42vh}
-header h1{font-size:clamp(32px,5vw,48px);line-height:1.08;margin:0 0 12px;font-weight:700}
-header p{margin:0;color:var(--sub);font-size:17px}
-.big{font-size:clamp(40px,7vw,64px);font-weight:700;color:var(--acc);line-height:1.05;margin:16px 0 4px}
-.hero svg{width:100%;height:auto;display:block;border-radius:28px}
-@media(max-width:720px){header{grid-template-columns:minmax(0,1fr);padding-top:32px;min-height:0}}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px 56px}
+h1{font-size:clamp(32px,6vw,46px);line-height:1.08;margin:0 0 12px}
 .card{background:var(--card);border-radius:26px;padding:22px;margin:14px 0}
 .card h2{font-size:20px;margin:0 0 4px}
 .hint{color:var(--sub);font-size:14px;margin:0 0 14px}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 14px}
-.seg{display:flex;background:var(--field);border-radius:22px;padding:4px;gap:4px}
-.seg button{flex:1;border:0;background:none;color:var(--sub);font:500 15px "Noto Sans SC",sans-serif;border-radius:18px;min-height:40px;cursor:pointer;padding:6px 10px}
-.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px #0002}
+.top{padding:44px 6px 18px}
+.top p{color:var(--sub);font-size:17px;margin:0}
+.hero svg{width:100%;height:auto;display:block;border-radius:28px}
+.btn{border:0;background:var(--accsoft);color:var(--acc);font:500 16px "Noto Sans SC",sans-serif;padding:12px 22px;border-radius:24px;cursor:pointer;min-height:48px}
+.btn.pri{background:var(--acc);color:#fff}.btn.sm{padding:4px 12px;min-height:34px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:default}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+.acts .btn{flex:1 1 180px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.step{font-size:14px;color:var(--acc);font-weight:500;margin:0 0 4px}
+.top p.step{color:var(--acc);font-size:14px}
+.dots{display:flex;gap:6px;margin:0 0 14px}.dots i{flex:1;height:5px;border-radius:3px;background:var(--line)}.dots i.f{background:var(--acc)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.opt{border:0;text-align:start;background:var(--field);color:var(--ink);border-radius:20px;padding:16px;cursor:pointer;font:inherit;min-height:56px;display:flex;gap:12px;align-items:center}
+.opt b{display:block;font-size:16px}.opt small{display:block;color:var(--sub);font-size:13px;line-height:1.45}
+.opt.on{background:var(--accsoft);box-shadow:inset 0 0 0 2px var(--acc)}
+.opt svg{width:46px;height:46px;flex:none}
+.chip{display:inline-block;background:var(--card);border-radius:10px;padding:1px 8px;font-size:12px;color:var(--sub);margin-top:6px;font-variant-numeric:tabular-nums}
 .f{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
 .f:last-child{border-bottom:0}
-.f label,.f>span{font-size:15px}.f small{display:block;color:var(--sub);font-size:12px}
+.f label{font-size:15px}.f small{display:block;color:var(--sub);font-size:12px}
 input[type=number],select{font:16px "Noto Sans SC",sans-serif;padding:9px 12px;border-radius:14px;border:0;background:var(--field);color:var(--ink);min-height:44px}
-input[type=number]{width:6.5em;text-align:end}
-input.mod{box-shadow:inset 0 0 0 2px var(--mod)}
-.sw{position:relative;width:52px;height:30px;flex:none;appearance:none;background:var(--line);border-radius:15px;cursor:pointer;margin:0;transition:background .15s}
-.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s;box-shadow:0 1px 3px #0003}
-.sw:checked{background:var(--acc)}.sw:checked::after{transform:translateX(22px)}
-.dest{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px 10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+input[type=number]{width:6.5em;text-align:end}input.mod{box-shadow:inset 0 0 0 2px var(--mod)}
+.dest{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .dest .no{width:28px;height:28px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:700}
-.dest select{width:100%}
-.dest .opts{grid-column:2/4;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px;color:var(--sub)}
-.dest .opts input{width:5em}
+.dest select{width:100%}.dest .o{grid-column:2/4;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:14px;color:var(--sub)}.dest .o input{width:4.6em}
 .icon{border:0;background:var(--field);color:var(--sub);width:44px;height:44px;border-radius:50%;font-size:20px;cursor:pointer}
-.btn{border:0;background:var(--accsoft);color:var(--acc);font:500 15px "Noto Sans SC",sans-serif;padding:10px 18px;border-radius:22px;cursor:pointer;min-height:44px}
-.btn.sm{padding:4px 12px;min-height:32px;font-size:13px}
 .pickmsg{background:var(--accsoft);color:var(--acc);border-radius:14px;padding:8px 12px;font-size:14px;margin:8px 0}
-#map{width:100%;height:auto;display:block;border-radius:20px;touch-action:manipulation;cursor:crosshair}
-.rows{display:flex;flex-direction:column;gap:6px}
-.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 5em;gap:10px;align-items:center;padding:8px 10px;border-radius:16px;cursor:pointer;border:0;background:none;color:inherit;font:inherit;text-align:start;min-height:44px}
+.map{width:100%;height:auto;display:block;border-radius:20px;touch-action:manipulation}
+.big{font-size:clamp(46px,11vw,76px);font-weight:700;color:var(--acc);line-height:1;margin:8px 0 6px;font-variant-numeric:tabular-nums}
+.range{color:var(--sub);font-size:14px}
+.top p.range{font-size:14px}
+.stars{color:var(--s4);letter-spacing:2px}
+.rows{display:flex;flex-direction:column;gap:4px}
+.bar{display:grid;grid-template-columns:7em minmax(0,1fr) 4.8em;gap:10px;align-items:center;padding:8px 10px;border-radius:16px;cursor:pointer;border:0;background:none;color:inherit;font:inherit;text-align:start;min-height:48px}
 .bar:hover{background:var(--field)}.bar.on{background:var(--accsoft)}
-:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .bar b{font-weight:500;font-size:15px}.bar small{display:block;color:var(--sub);font-size:12px;font-weight:400}
-.track{display:flex;gap:2px;height:22px}
-.track i{display:block;height:100%}.track i:first-child{border-radius:6px 0 0 6px}.track i:last-child{border-radius:0 6px 6px 0}
-.diff{text-align:end;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}.up{color:var(--mod)}.dn{color:light-dark(#0a7d4f,#3fcf8e)}
-.sc{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 5.5em 5em;gap:10px;align-items:center;padding:8px 6px;border-radius:14px}
-.sc .tr{height:14px;background:var(--acc);border-radius:7px;opacity:.75}.sc.cur .tr{background:var(--sub)}
-@media(max-width:600px){.sc{grid-template-columns:minmax(0,1fr) 4.6em 4.4em}.sc .tw{display:none}}
+.track{display:flex;gap:2px;height:20px}.track i{display:block;height:100%}.track i:first-child{border-radius:6px 0 0 6px}.track i:last-child{border-radius:0 6px 6px 0}
 .amt{text-align:end;font-weight:700;font-variant-numeric:tabular-nums}
-.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--sub);margin:4px 0 12px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--sub);margin:4px 0 10px}
 .legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:6px;background:var(--c)}
-.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--card);font-size:13px;padding:8px 10px;border-radius:12px;opacity:0;transition:opacity .1s;z-index:9;max-width:220px}
-.brk{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
-.cat{background:var(--field);border-radius:20px;padding:16px}
-.cat h3{display:flex;align-items:center;gap:10px;margin:0 0 8px;font-size:16px}
-.cat h3 svg{width:36px;height:36px;flex:none}
-.cat h3 em{margin-inline-start:auto;font-style:normal;font-size:20px;font-variant-numeric:tabular-nums}
+.mini{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);padding:10px 6px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 10px}
+.mini b{font-size:24px;color:var(--acc);font-variant-numeric:tabular-nums}.mini span{font-size:13px;color:var(--sub)}
+.scene{background:var(--card);border-radius:26px;padding:22px;margin:14px 0}
+.scene .tm{color:var(--acc);font-weight:700;font-size:14px}
+.scene p.say{font-size:18px;margin:6px 0 14px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.cal div{aspect-ratio:1;border-radius:10px;background:var(--field);font-size:12px;color:var(--sub);padding:4px}
+.cal div.ev{background:var(--accsoft);color:var(--acc);font-weight:700}.cal div.rnd{background:light-dark(#fff1e6,#3a2414);color:var(--mod);font-weight:700}
+.evl{list-style:none;margin:12px 0 0;padding:0}.evl li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.evl li span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:500}
+.up{color:var(--mod)}.dn{color:var(--good)}
+.brk{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.cat{background:var(--field);border-radius:20px;padding:14px}
+.cat h3{display:flex;align-items:center;gap:10px;margin:0 0 6px;font-size:16px}
+.cat h3 i{width:12px;height:12px;border-radius:4px;background:var(--c);flex:none}
+.cat h3 em{margin-inline-start:auto;font-style:normal;font-size:19px;font-variant-numeric:tabular-nums}
 .cat ul{list-style:none;margin:0;padding:0;font-size:14px;color:var(--sub)}
-.cat li{display:flex;justify-content:space-between;gap:8px;padding:2px 0}
-.cat li span:last-child{font-variant-numeric:tabular-nums;color:var(--ink);white-space:nowrap}
+.cat li{display:flex;justify-content:space-between;gap:8px;padding:2px 0}.cat li span:last-child{color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.badges{display:flex;flex-wrap:wrap;gap:8px}.badges span{background:var(--accsoft);color:var(--acc);border-radius:14px;padding:6px 12px;font-size:14px;font-weight:500}
+.title{font-size:clamp(30px,6vw,40px);font-weight:700;margin:4px 0;line-height:1.15}
+.share img{width:100%;max-width:360px;display:block;margin:0 auto;border-radius:20px;box-shadow:0 4px 20px #0002}
+.sc{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 5em 5em;gap:10px;align-items:center;padding:7px 4px}
+.sc .tr{height:12px;background:var(--acc);border-radius:6px;opacity:.75}.sc.cur .tr{background:var(--sub)}
+.diff{text-align:end;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+details.adv>summary{cursor:pointer;font-weight:700;font-size:18px;min-height:48px;display:flex;align-items:center;list-style:none}
+details.adv>summary::-webkit-details-marker{display:none}
+details.adv>summary::after{content:"展开";margin-inline-start:auto;font-size:14px;color:var(--acc);font-weight:500}
+details.adv[open]>summary::after{content:"收起"}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 18px}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:14px}
 th{font-weight:500;color:var(--sub);text-align:start;padding:6px 8px;white-space:nowrap}
 td{padding:6px 8px;border-top:1px solid var(--line);vertical-align:middle}
-td input[type=number]{width:5.8em;padding:6px 10px;min-height:38px}
-td.src{font-size:13px;color:var(--sub);min-width:12em}
+td input[type=number]{width:5.6em;padding:6px 10px;min-height:38px}
+td.src{font-size:13px;color:var(--sub);min-width:11em}
 .est{display:inline-block;color:var(--mod);font-size:12px;border:1px solid currentColor;border-radius:8px;padding:0 5px;margin-inline-start:4px;line-height:18px}
 a{color:var(--acc)}
-.sticky{position:sticky;left:0;background:var(--card)}
-.tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.tier{border:0;text-align:start;background:var(--field);color:var(--ink);border-radius:20px;padding:14px;cursor:pointer;font:inherit;min-height:44px;display:flex;flex-direction:column;gap:4px}
-.tier b{font-size:16px}.tier small{color:var(--sub);font-size:13px;line-height:1.4}.tier .lv{display:flex;gap:3px}.tier .lv i{width:14px;height:6px;border-radius:3px;background:var(--line)}.tier .lv i.f{background:var(--acc)}
-.tier .tc{font-weight:700;font-size:15px;font-variant-numeric:tabular-nums}.tier .tc .diff{font-size:13px}
-.tier.on{background:var(--accsoft);box-shadow:inset 0 0 0 2px var(--acc)}
-.btn.pri{background:var(--acc);color:#fff}
-.dayhead{padding:40px 8px 8px}.dayhead h1{font-size:clamp(30px,5vw,44px);line-height:1.1;margin:18px 0 8px}
-.slot{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;background:var(--card);border-radius:24px;padding:18px;margin:12px 0}
-.slot .tm{font-weight:700;color:var(--acc);font-size:15px}.slot .tm small{display:block;color:var(--sub);font-weight:400;font-size:12px}
-.slot p{margin:0 0 8px;font-size:16px}.chip{display:inline-block;background:var(--field);border-radius:12px;padding:2px 10px;font-size:13px;color:var(--sub)}
-.daysum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;text-align:center}.daysum b{display:block;font-size:clamp(22px,4vw,34px);color:var(--acc)}.daysum span{color:var(--sub);font-size:13px}
-@media(max-width:600px){.bar{grid-template-columns:5.5em minmax(0,1fr) 4.2em;gap:6px;padding:8px 4px}.card{padding:18px 14px}table{font-size:13px}}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--card);font-size:13px;padding:8px 10px;border-radius:12px;opacity:0;transition:opacity .1s;z-index:9;max-width:220px}
+@media(max-width:600px){.bar{grid-template-columns:5.6em minmax(0,1fr) 4.4em;gap:6px;padding:8px 4px}.card,.scene{padding:18px 14px}.sc{grid-template-columns:minmax(0,1fr) 4.6em 4.4em}.sc .tw{display:none}table{font-size:13px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<div class="wrap">
-<main id="calc">
-<header>
-  <div>
-    <h1>住在多伦多哪个区<br>最省钱？</h1>
-    <p id="sumLine">选好你的住法、出行方式和通勤地点，自动算出每个区每月的最低支出。</p>
-    <div class="big" id="topAmt">$0</div>
-    <p id="topTxt">每月最低支出</p>
-  </div>
-  <div class="hero">
-    <svg viewBox="0 0 480 320" role="img" aria-label="多伦多天际线、公寓和小汽车的扁平插画">
-      <rect width="480" height="320" fill="var(--sky)"/>
-      <circle cx="390" cy="70" r="34" fill="#ffd36b"/>
-      <path d="M0 230 Q120 190 240 220 T480 210 V320 H0Z" fill="var(--hill)"/>
-      <g fill="var(--bld)"><rect x="40" y="150" width="46" height="100" rx="8"/><rect x="96" y="120" width="40" height="130" rx="8"/><rect x="250" y="140" width="52" height="110" rx="8"/><rect x="312" y="165" width="40" height="85" rx="8"/><rect x="360" y="130" width="48" height="120" rx="8"/></g>
-      <g fill="var(--bld2)"><rect x="196" y="40" width="10" height="210" rx="5"/><ellipse cx="201" cy="108" rx="18" ry="10"/><rect x="198" y="18" width="6" height="30" rx="3"/><rect x="150" y="170" width="36" height="80" rx="8"/><rect x="216" y="185" width="28" height="65" rx="8"/></g>
-      <g fill="#fff" opacity=".75"><rect x="50" y="162" width="10" height="10" rx="3"/><rect x="66" y="162" width="10" height="10" rx="3"/><rect x="50" y="180" width="10" height="10" rx="3"/><rect x="66" y="198" width="10" height="10" rx="3"/><rect x="262" y="152" width="10" height="10" rx="3"/><rect x="280" y="170" width="10" height="10" rx="3"/><rect x="372" y="142" width="10" height="10" rx="3"/><rect x="390" y="160" width="10" height="10" rx="3"/></g>
-      <rect x="0" y="262" width="480" height="58" fill="light-dark(#9aa3b5,#2a2f3a)"/>
-      <g fill="#fff" opacity=".8"><rect x="20" y="289" width="40" height="5" rx="2"/><rect x="110" y="289" width="40" height="5" rx="2"/><rect x="200" y="289" width="40" height="5" rx="2"/><rect x="380" y="289" width="40" height="5" rx="2"/></g>
-      <g transform="translate(270 238)"><path d="M10 30 Q14 8 40 6 H86 Q104 6 116 24 L132 28 Q142 30 142 42 V50 H6 V38 Q6 32 10 30Z" fill="var(--acc)"/><path d="M44 12 H82 Q94 12 102 24 H36 Q38 14 44 12Z" fill="light-dark(#e6f0ff,#9cc0ff)"/><circle cx="36" cy="52" r="13" fill="#2b2d35"/><circle cx="36" cy="52" r="5" fill="#d9dbe2"/><circle cx="112" cy="52" r="13" fill="#2b2d35"/><circle cx="112" cy="52" r="5" fill="#d9dbe2"/><rect x="132" y="34" width="10" height="6" rx="3" fill="#ffd36b"/></g>
-    </svg>
-  </div>
-</header>
-
-<div class="grid2">
-<section class="card">
-  <h2>你的情况</h2>
-  <p class="hint">设置会保存在你自己的浏览器里，朋友打开看到的是他们自己的。</p>
-  <div class="f"><span>住法</span></div>
-  <div class="seg" id="segHome"><button type="button" data-v="room">合租单间</button><button type="button" data-v="alone">独居一居室</button></div>
-  <div class="f" style="margin-top:8px"><span>出行</span></div>
-  <div class="seg" id="segMode"><button type="button" data-v="car">开车</button><button type="button" data-v="transit">坐公交（TTC）</button></div>
-  <div class="f" style="margin-top:8px"><label for="gta">也比较周边城市<small>旺市、万锦、列治文山、密西沙加</small></label><input type="checkbox" class="sw" id="gta"></div>
-  <h2 style="margin-top:18px">通勤地点</h2>
-  <p class="hint" id="destHint"></p>
-  <div id="dests"></div>
-  <p style="margin:12px 0 0;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" id="addDest">添加地点</button><button class="btn" type="button" id="resetAll">全部恢复默认</button></p>
-</section>
-<section class="card">
-  <h2>地图</h2>
-  <p class="hint">灰点是各区的计算中心，蓝色数字是你的通勤地点。距离按直线距离乘绕行系数估算。</p>
-  <div id="pickmsg"></div>
-  <svg id="map" viewBox="0 0 600 500" role="img" aria-label="多伦多示意地图，显示各区中心和通勤地点"></svg>
-</section>
-</div>
-
-<section class="card">
-  <h2>生活方式</h2>
-  <p class="hint">5 档从最节省到最奢靡。卡片上是在当前选中区的每月花费；选一档会一键改掉吃饭、开销和住法的设置，之后还能逐项微调。</p>
-  <div class="tiers" id="tiers"></div>
-  <h3 id="scTitle" style="margin:20px 0 4px;font-size:17px"></h3>
-  <p class="hint" id="scHint"></p>
-  <div class="rows" id="scen"></div>
-  <p style="margin:14px 0 0"><button class="btn pri" type="button" id="goDay">生成我的一天</button></p>
-</section>
-
-<section class="card">
-  <h2>各区每月支出排名</h2>
-  <p class="hint">点一行查看明细。</p>
-  <div class="legend"><span style="--c:var(--s1)">住房</span><span style="--c:var(--s2)" id="lgT">交通</span><span style="--c:var(--s3)">吃饭</span><span style="--c:var(--s4)">其他</span></div>
-  <div class="rows" id="rank"></div>
-</section>
-
-<section class="card">
-  <h2 id="brkTitle">明细</h2>
-  <p class="hint" id="brkHint"></p>
-  <div class="brk" id="brk"></div>
-</section>
-
-<div class="grid2">
-<section class="card"><h2 id="tTitle">交通习惯</h2><p class="hint" id="tHint"></p><div id="fT"></div></section>
-<section class="card"><h2>吃饭习惯</h2><p class="hint">超市清单按每周 17 顿自己做饭设计，次数变了按比例缩放。</p><div id="fFood"></div></section>
-</div>
-
-<section class="card">
-  <h2>每周超市清单</h2>
-  <p class="hint">改每周用量。单价在下面的价格数据里可以改。</p>
-  <div class="scroll"><table id="basket"></table></div>
-  <p class="hint" id="basketSum" style="margin-top:10px"></p>
-</section>
-
-<section class="card"><h2>其他每月开销</h2><p class="hint">省钱档默认值，按自己情况改。</p><div class="grid2" id="fOther"></div></section>
-
-<section class="card">
-  <h2>价格数据</h2>
-  <p class="hint">每个价格都有来源和日期。改过的数字会用橙色框标出，点"还原"回到原始数据。标 <span class="est">估</span> 的是根据相邻数据推算的，没有直接来源。</p>
-  <div class="scroll"><table id="prices"></table></div>
-</section>
-
-<section class="card">
-  <h2>各区数据</h2>
-  <p class="hint">房租为每月挂牌价，车险为年保费中位数，家里停车为每月。改过的格子会标出来。</p>
-  <div class="scroll"><table id="areas"></table></div>
-  <p class="hint" style="margin-top:12px" id="areaSrc"></p>
-</section>
-</main>
-<section id="day" hidden>
-  <div class="dayhead">
-    <button class="btn" type="button" id="back">返回计算器</button>
-    <h1 id="dayTitle"></h1>
-    <p id="daySub" class="hint"></p>
-  </div>
-  <div id="dayList"></div>
-  <div class="card daysum" id="daySum"></div>
-  <p style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" type="button" id="again">再生成一次</button><button class="btn" type="button" id="copyDay">复制文字</button><span id="copied" class="hint" style="align-self:center;margin:0"></span></p>
-  <p class="hint">花费按你在计算器里的设置折算成一个工作日：房租和固定开销按每月 30.4 天分摊，通勤按去第 1 个地点往返计算。</p>
-</section>
-</div>
+<div class="wrap" id="app"><div class="top"><h1>住在多伦多，一个月要花多少钱？</h1><p>正在加载……</p></div></div>
 <div class="tip" id="tip"></div>
-
 <script>
 {
 const W=52/12;
 const SRC={
- rentser:['Rentser 合租房间价格 2026','https://rentser.com/renting-guide/room-rental-prices-toronto-2026/','2026-03'],
- rentals:['Rentals.ca 全国租金报告（经 LivingInVaughan 整理）','https://livinginvaughanontario.com/vaughan-gta-rental-market-update-october-2026/','2026-09'],
- cmhc:['CMHC 各分区租金（经 WealthNorth 整理）','https://wealthnorth.ca/housing/rentals/toronto/','2025-10'],
+ rentser:['Rentser 合租房间价格','https://rentser.com/renting-guide/room-rental-prices-toronto-2026/','2026-03'],
+ rentals:['Rentals.ca 全国租金报告（经 LivingInVaughan）','https://livinginvaughanontario.com/vaughan-gta-rental-market-update-october-2026/','2026-09'],
  mychoice:['MyChoice 车险中位数','https://www.mychoice.ca/blog/average-auto-insurance-rates-ontario-region-city/','2026-09'],
  askthomas:['askthomas 多伦多车险按邮编','https://askthomas.ca/en/toronto-postal-code-car-insurance-prices','2026-11'],
  gas:['安省政府油价周调查（经 PumpPriceCanada）','https://pumppricecanada.com/en/','2026-12-14'],
  ttc:['TTC 票价','https://www.ttc.ca/Fares-and-passes','2026-12'],
+ yrt:['YRT 票价调整','https://www.yrt.ca/en/news/yrt-fare-changes-coming-july-1-2026.aspx','2026-07-01'],
+ miway:['MiWay 票价调整','https://www.mississauga.ca/miway-transit/announcements/miway-fares-will-change-on-thursday-january-1/','2026-01-01'],
+ uhip:['CIC News：UHIP 保费上调','https://cicnews.com/2026/08/ontario-international-students-face-20-fee-hike-for-compulsory-health-insurance-0879525.html','2026-09-01'],
  york:['约克大学停车','https://www.yorku.ca/parking/parking-options/keele-campus/','2026-05'],
  statcan:['加拿大统计局 18-10-0245-01 安省均价（经 ProvinceCompare）','https://provincecompare.ca/grocery-prices-by-province','2026-10'],
  est:['估计值','','']
 };
-// 区：坐标为计算中心
 const AREAS=[
- {k:'dt',zh:'市中心',en:'Downtown',lat:43.6532,lng:-79.3832,city:1,room:1150,one:2450,ins:2600,park:150,s:{room:'rentser',one:'est',ins:'est',park:'est'}},
- {k:'ny',zh:'北约克',en:'North York',lat:43.7615,lng:-79.4111,city:1,room:1000,one:2150,ins:3300,park:0,s:{room:'rentser',one:'est',ins:'askthomas',park:'est'}},
- {k:'sc',zh:'士嘉堡',en:'Scarborough',lat:43.7764,lng:-79.2578,city:1,room:975,one:1950,ins:2920,park:0,s:{room:'rentser',one:'est',ins:'mychoice',park:'est'}},
- {k:'et',zh:'怡陶碧谷',en:'Etobicoke',lat:43.6450,lng:-79.5300,city:1,room:1000,one:2100,ins:3055,park:0,s:{room:'est',one:'est',ins:'mychoice',park:'est'}},
- {k:'ey',zh:'东约克',en:'East York',lat:43.6910,lng:-79.3280,city:1,room:1050,one:2050,ins:2500,park:0,s:{room:'est',one:'est',ins:'est',park:'est'}},
- {k:'yk',zh:'约克区',en:'York',lat:43.6930,lng:-79.4500,city:1,room:950,one:2000,ins:3000,park:0,s:{room:'est',one:'est',ins:'est',park:'est'}},
- {k:'va',zh:'旺市',en:'Vaughan',lat:43.8200,lng:-79.5100,city:0,room:950,one:2114,ins:2977,park:0,s:{room:'est',one:'rentals',ins:'mychoice',park:'est'}},
- {k:'mk',zh:'万锦',en:'Markham',lat:43.8561,lng:-79.3370,city:0,room:950,one:2100,ins:3046,park:0,s:{room:'est',one:'est',ins:'mychoice',park:'est'}},
- {k:'rh',zh:'列治文山',en:'Richmond Hill',lat:43.8828,lng:-79.4403,city:0,room:950,one:2100,ins:2780,park:0,s:{room:'est',one:'est',ins:'mychoice',park:'est'}},
- {k:'ms',zh:'密西沙加',en:'Mississauga',lat:43.5930,lng:-79.6424,city:0,room:900,one:2036,ins:3683,park:0,s:{room:'rentser',one:'rentals',ins:'mychoice',park:'est'}}
+ {k:'dt',zh:'市中心',en:'Downtown',lat:43.6532,lng:-79.3832,city:1,ag:'ttc',room:1150,one:2450,ins:2600,park:150,s:{room:'rentser',one:'est',ins:'est',park:'est'}},
+ {k:'ny',zh:'北约克',en:'North York',lat:43.7615,lng:-79.4111,city:1,ag:'ttc',room:1000,one:2150,ins:3300,park:0,s:{room:'rentser',one:'est',ins:'askthomas',park:'est'}},
+ {k:'sc',zh:'士嘉堡',en:'Scarborough',lat:43.7764,lng:-79.2578,city:1,ag:'ttc',room:975,one:1950,ins:2920,park:0,s:{room:'rentser',one:'est',ins:'mychoice',park:'est'}},
+ {k:'et',zh:'怡陶碧谷',en:'Etobicoke',lat:43.6450,lng:-79.5300,city:1,ag:'ttc',room:1000,one:2100,ins:3055,park:0,s:{room:'est',one:'est',ins:'mychoice',park:'est'}},
+ {k:'ey',zh:'东约克',en:'East York',lat:43.6910,lng:-79.3280,city:1,ag:'ttc',room:1050,one:2050,ins:2500,park:0,s:{room:'est',one:'est',ins:'est',park:'est'}},
+ {k:'yk',zh:'约克区',en:'York',lat:43.6930,lng:-79.4500,city:1,ag:'ttc',room:950,one:2000,ins:3000,park:0,s:{room:'est',one:'est',ins:'est',park:'est'}},
+ {k:'va',zh:'旺市',en:'Vaughan',lat:43.8200,lng:-79.5100,city:0,ag:'yrt',room:950,one:2114,ins:2977,park:0,s:{room:'est',one:'rentals',ins:'mychoice',park:'est'}},
+ {k:'mk',zh:'万锦',en:'Markham',lat:43.8561,lng:-79.3370,city:0,ag:'yrt',room:950,one:2100,ins:3046,park:0,s:{room:'est',one:'est',ins:'mychoice',park:'est'}},
+ {k:'rh',zh:'列治文山',en:'Richmond Hill',lat:43.8828,lng:-79.4403,city:0,ag:'yrt',room:950,one:2100,ins:2780,park:0,s:{room:'est',one:'est',ins:'mychoice',park:'est'}},
+ {k:'ms',zh:'密西沙加',en:'Mississauga',lat:43.5930,lng:-79.6424,city:0,ag:'mw',room:900,one:2036,ins:3683,park:0,s:{room:'rentser',one:'rentals',ins:'mychoice',park:'est'}}
 ];
 const AF=[['room','合租单间/月'],['one','一居室/月'],['ins','车险/年'],['park','家里停车/月']];
-// 常用地点：名字, 纬度, 经度, 默认停车 $/天
 const PLACES=[
  ['yorku','约克大学 Keele 校区',43.7735,-79.5019,11.4],['glendon','约克大学 Glendon 校区',43.7280,-79.3780,8],
  ['uoft','多伦多大学 St. George',43.6629,-79.3957,20],['utsc','多伦多大学士嘉堡校区',43.7844,-79.1867,10],['utm','多伦多大学密西沙加校区',43.5482,-79.6625,10],
@@ -249,20 +149,23 @@ const PLACES=[
  ['pmall','万锦 Pacific Mall 一带',43.8255,-79.3070,0],['sq1','密西沙加 Square One',43.5930,-79.6424,0]
 ];
 const PL=Object.fromEntries(PLACES.map(p=>[p[0],p]));
-// 参数：id, 标签, 默认, 说明, 组, 来源
 const P=[
- ['sd_x','',0,'','',''],
- ['xk','其他开车（公里/周）',50,'买菜、周末出门','car'],['lp','油耗（L/100km）',8,'紧凑型轿车约 7–8，SUV 约 10–12','car'],
- ['im','车险倍数',1,'新司机常见 1.5–2','car'],['dp','折旧（$/月）',200,'二手紧凑车估计','car'],['mt','保养（$/公里）',0.06,'机油、刹车等','car'],
- ['ti','换季轮胎（$/月）',13,'每年两次拆装约 $150','car'],['rf','道路绕行系数',1.35,'直线距离乘以它得到开车距离','car'],
- ['xt','其他坐车（次/周）',4,'买菜、周末出门','transit'],
- ['hm','每周自己做饭（顿）',17,'','food'],['dc','超市价格系数',0.9,'平价店约 0.85–0.9，高端超市 1.1 以上','food'],['om','每周外食（顿）',4,'','food'],
- ['op','外食每顿（$）',20,'含税和小费','food'],['cf','每周咖啡/奶茶（杯）',3,'','food'],['cp','每杯（$）',6,'','food'],
- ['ph','手机套餐',35,'','other'],['ty','日用品',30,'洗护、纸巾、清洁','other'],['hc','理发',25,'','other'],['cl','衣服鞋子',50,'','other'],
- ['gy','健身',25,'','other'],['fn','娱乐和订阅',40,'','other'],['tn','租客保险',20,'','other'],
- ['gp','汽油（$/L）',1.454,'多伦多普通汽油','price','gas'],['tf','TTC 单程（PRESTO 成人）',3.30,'','price','ttc'],
- ['tc','TTC 每月封顶次数',47,'超过后当月免费','price','ttc'],['tsp','TTC 大专学生月票',128.15,'','price','ttc'],
- ['ut','独居水电网（$/月）',130,'电费约 $70 + 网络约 $60','price','est']
+ ['xk','其他开车（公里/周）',50,'买菜、周末出门','car'],['lp','油耗（L/100km）',8,'','car'],['im','车险倍数',1,'由驾龄决定，可改','car'],
+ ['dp','折旧（$/月）',200,'','car'],['mt','保养（$/公里）',0.06,'','car'],['ti','换季轮胎（$/月）',13,'每年两次拆装约 $150','car'],['rf','道路绕行系数',1.35,'直线距离乘以它得到路程','car'],
+ ['xt','其他坐车（次/周）',4,'买菜、周末出门','transit'],['tx','打车和共享单车（$/月）',40,'不开车的人偶尔要用','transit'],
+ ['om','每周外食（顿）',4,'','food'],['op','外食每顿（$）',20,'含税和小费','food'],['cf','每周咖啡/奶茶（杯）',3,'','food'],['cp','每杯（$）',6,'','food'],['dc','超市价格系数',0.9,'平价店约 0.85–0.9，高端超市 1.1 以上','food'],
+ ['ph','手机套餐',35,'','other'],['ty','日用品',30,'','other'],['hc','理发',25,'','other'],['cl','衣服鞋子',50,'','other'],['gy','健身',25,'','other'],
+ ['fn','订阅和娱乐',40,'','other'],['so','聚会和人情往来',60,'','other'],['tn','租客保险',20,'','other'],['ht','每年回国次数',1,'','other'],
+ ['gp','汽油（$/L）',1.454,'多伦多普通汽油','price','gas'],
+ ['tf','TTC 单程（PRESTO 成人）',3.30,'','price','ttc'],['tc','TTC 每月封顶次数',47,'','price','ttc'],['tsp','TTC 大专学生月票',128.15,'','price','ttc'],
+ ['yf','YRT 单程（PRESTO 成人）',4.24,'','price','yrt'],['yc','YRT 每月封顶次数',40,'','price','yrt'],
+ ['mf','MiWay 单程（PRESTO 成人）',3.50,'','price','miway'],['mp','MiWay 成人月票',145,'','price','miway'],
+ ['gof','GO 火车单程（跨市长途）',6.5,'换乘本地公交免费（One Fare）','price','est'],
+ ['ut','独居水电网（$/月）',130,'','price','est'],['bs','地下室房租 = 一居室 ×',0.72,'','price','est'],
+ ['uh','UHIP 年保费',948,'留学生必买','price','uhip'],['fl','回国往返机票',1600,'','price','est'],['gf','每次回国礼物',300,'','price','est'],
+ ['de','牙科和眼镜（$/月）',21,'按 $500/年、保险覆盖一半','price','est'],['md','药品和小病（$/月）',15,'','price','est'],['fs','节日和生日礼物（$/年）',400,'','price','est'],
+ ['wc','冬季衣物（$/年）',100,'第一年约 $400','price','est'],['wh','独居冬季暖气电费（$/月）',17,'按 $40 × 5 个月摊','price','est'],
+ ['ld','投币洗衣（$/月）',25,'地下室','price','est'],['bk','银行和杂费（$/月）',5,'','price','est']
 ];
 const BASKET=[
  ['milk','牛奶 2L',6.03,1],['egg','鸡蛋 12 个',4.83,1],['bread','白面包 675g',3.28,0.5],['chk','鸡胸肉 1kg',12.93,1],['beef','碎牛肉 1kg',17.03,0.5],
@@ -273,241 +176,288 @@ const BASKET=[
 BASKET.forEach(b=>{P.push(['bp_'+b[0],b[1],b[2],'','price',b[4]||'statcan']);P.push(['bq_'+b[0],b[1],b[3],'','basket'])});
 AREAS.forEach(a=>AF.forEach(([f])=>P.push([`${a.k}_${f}`,'',a[f],'','area',a.s[f]])));
 const D=Object.fromEntries(P.map(p=>[p[0],p[2]]));
-const DEF={tier:2,home:'room',mode:'car',gta:false,fare:'adult',dests:[{p:'yorku',days:3,park:11.4},{p:'rd',days:2,park:0}],v:{},sel:null,pick:-1};
+const PERSONAS=[
+ {k:'ug',n:'留学本科生',d:'第一次离家，学费单列不算',c:'#2f7cf6',home:'room',car:'no',fare:'stu',intl:1,ask:1,dests:[{p:'uoft',days:5}],v:{om:4,op:18,cf:4,ht:1}},
+ {k:'gr',n:'留学研究生',d:'实验室和图书馆两点一线',c:'#00a888',home:'room',car:'no',fare:'stu',intl:1,ask:1,dests:[{p:'yorku',days:3}],v:{om:3,op:20,cf:5,ht:1}},
+ {k:'ng',n:'职场新人',d:'刚拿到第一份 offer',c:'#f47230',home:'room',car:'yes',lic:'lt3',fare:'adult',intl:0,ask:1,dests:[{p:'fin',days:5}],v:{om:6,op:25,cf:5,ht:1,cl:80,gy:40,dp:300,lp:7.5}},
+ {k:'wk',n:'打工族',d:'周末也在上班',c:'#d28e05',home:'base',car:'no',fare:'adult',intl:0,ask:0,dests:[{p:'ydale',days:5}],v:{om:3,op:15,cf:2,ht:0}},
+ {k:'cp',n:'情侣同住',d:'房租两人分，约会另算',c:'#e24d8b',home:'couple',car:'no',fare:'adult',intl:0,ask:1,dests:[{p:'nyc',days:5}],v:{om:4,op:25,cf:4,ht:1,fs:1000}},
+ {k:'nc',n:'刚落地新移民',d:'一切从零开始',c:'#6a4ce2',home:'base',car:'no',fare:'adult',intl:0,ask:0,dests:[{p:'stc',days:5}],v:{om:1,op:15,cf:1,ht:0,wc:400}}
+];
+const PK=[...new Set(PERSONAS.flatMap(p=>Object.keys(p.v)))];
+const HOMES=[['room','合租单间','水电网含在房租里'],['base','地下室','一居室价格的七成左右，常要投币洗衣'],['one','独居一居室','安静，但水电网自己付'],['couple','和伴侣合住一居室','房租和水电网两人平分']];
+const CARS=[['no','不开车','坐 TTC、YRT、MiWay，偶尔打车'],['yes','有车','油费、车险、停车都要算'],['plan','打算买车','和有车一样算，首付另计']];
+const LICS=[['lt3','不到 3 年',2],['m36','3 到 6 年',1.4],['gt6','6 年以上',1]];
+const TIERS=[
+ {n:'铁公鸡',v:{om:0,cf:0,dc:0.85,ph:25,ty:20,hc:0,cl:20,gy:0,fn:10,so:20}},
+ {n:'精打细算',v:{om:2,op:18,cf:1,cp:5,dc:0.88,ph:30,ty:25,hc:15,cl:30,gy:15,fn:25,so:40}},
+ {n:'普通人',v:{om:4,op:20,cf:3,cp:6,dc:0.9,ph:35,ty:30,hc:25,cl:50,gy:25,fn:40,so:60}},
+ {n:'小资',v:{om:10,op:28,cf:7,cp:7,dc:1,ph:55,ty:50,hc:45,cl:120,gy:60,fn:120,so:120}},
+ {n:'奢靡',v:{om:18,op:60,cf:14,cp:8,dc:1.15,ph:85,ty:120,hc:120,cl:400,gy:180,fn:400,so:300}}
+];
+const TK=[...new Set(TIERS.flatMap(t=>Object.keys(t.v)))];
+const DEF={step:'start',persona:null,home:'room',car:'no',lic:'lt3',fare:'adult',intl:0,ask:0,gta:false,dests:[{p:'uoft',days:5,park:20}],v:{},sel:null,pick:-1,ans:{},seed:7,income:'',touched:0,advOpen:0};
 let S;
 const $=i=>document.getElementById(i);
 const val=k=>{const x=S.v[k];return x!==undefined&&isFinite(x)?x:D[k]};
 const money=v=>'$'+Math.round(v).toLocaleString('en-CA');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const num=(k,extra='')=>`<input type="number" data-k="${k}" id="i_${k}" value="${val(k)}" step="any" min="0" inputmode="decimal"${S.v[k]!==undefined?' class="mod"':''} ${extra}>`;
-const field=p=>`<div class="f"><label for="i_${p[0]}">${p[1]}${p[3]?`<small>${p[3]}</small>`:''}</label>${num(p[0])}</div>`;
-const srcCell=s=>{const x=SRC[s];return s==='est'?'<span class="est">估</span>':`<a href="${x[1]}" target="_blank" rel="noopener">${x[0]}</a> · ${x[2]}`};
 const dist=(a,b,c,d)=>{const r=Math.PI/180,x=(d-b)*r*Math.cos((a+c)/2*r),y=(c-a)*r;return 6371*Math.hypot(x,y)};
+const steeles=l=>43.752+(l+79.64)*(43.855-43.752)/(-79.17+79.64);
+const agencyAt=(la,ln)=>la>steeles(ln)+0.003?'yrt':(ln<-79.59-(la-43.59)*0.3?'mw':'ttc');
 const dPos=d=>d.p==='custom'?[d.lat,d.lng]:[PL[d.p][2],PL[d.p][3]];
 const dName=d=>d.p==='custom'?'地图上选的地点':PL[d.p][1];
-function save(){try{localStorage.setItem('tcc-v1',JSON.stringify({...S,pick:-1}))}catch(e){}}
+const dAg=d=>d.p==='vmc'?'ttc':agencyAt(...dPos(d));
+const areas=()=>AREAS.filter(a=>a.city||S.gta);
+const selA=()=>AREAS.find(a=>a.k===S.sel)||areas()[0];
 function calc(a){
- const car=S.mode==='car',dl=[];let kmW=0,parkM=0,tripsW=0;
- S.dests.forEach(d=>{const [la,ln]=dPos(d);const km=dist(a.lat,a.lng,la,ln)*val('rf');dl.push(km);kmW+=d.days*2*km;parkM+=d.days*(+d.park||0)*W;tripsW+=d.days*2});
- const hs={};
- if(S.home==='room')hs['合租单间（含水电网）']=val(a.k+'_room');else{hs['一居室房租']=val(a.k+'_one');hs['水电网']=val('ut')}
- const tr={};let kmM=0;
+ const car=S.car!=='no',dl=[];let kmW=0,parkM=0,goN=0;const trips={ttc:0,yrt:0,mw:0};
+ S.dests.forEach(d=>{const [la,ln]=dPos(d);const km=dist(a.lat,a.lng,la,ln)*val('rf');dl.push(km);kmW+=d.days*2*km;parkM+=d.days*(+d.park||0)*W;
+  const n=d.days*W,da=dAg(d);
+  if(km>22&&(a.ag!=='ttc'||da!=='ttc'))goN+=2*n;else{trips[a.ag]+=n;trips[da]+=n}});
+ const hs={},tr={},fd={},ot={},yr={};
+ const one=val(a.k+'_one');
+ if(S.home==='room')hs['合租单间（含水电网）']=val(a.k+'_room');
+ else if(S.home==='base'){hs['地下室房租']=one*val('bs');hs['投币洗衣']=val('ld')}
+ else if(S.home==='one'){hs['一居室房租']=one;hs['水电网']=val('ut');hs['冬季暖气电费']=val('wh')}
+ else{hs['一居室房租（一半）']=one/2;hs['水电网（一半）']=val('ut')/2;hs['冬季暖气电费（一半）']=val('wh')/2}
+ let kmM=0,ttcN=0;
  if(car){kmW+=val('xk');kmM=kmW*W;
   tr['油费']=kmM*val('lp')/100*val('gp');tr['车险']=val(a.k+'_ins')*val('im')/12;tr['折旧']=val('dp');tr['保养']=kmM*val('mt');tr['换季轮胎']=val('ti');tr['停车']=val(a.k+'_park')+parkM;
- }else{const t=(tripsW+val('xt'))*W;tr[S.fare==='stu'?'大专学生月票':`TTC ${Math.round(Math.min(t,val('tc')))} 次`]=S.fare==='stu'?val('tsp'):Math.min(t,val('tc'))*val('tf')}
+ }else{
+  trips[a.ag]+=val('xt')*W;ttcN=trips.ttc;
+  const ttcCap=Math.min(trips.ttc,val('tc'))*val('tf');
+  if(trips.ttc>0)tr[S.fare==='stu'?'TTC 大专学生月票':'TTC 车费（封顶）']=S.fare==='stu'?Math.min(val('tsp'),ttcCap):ttcCap;
+  if(trips.yrt>0)tr['YRT 车费（封顶）']=Math.min(trips.yrt,val('yc'))*val('yf');
+  if(trips.mw>0)tr['MiWay 车费']=Math.min(trips.mw*val('mf'),val('mp'));
+  if(goN>0)tr['GO 火车']=goN*val('gof');
+  tr['打车和共享单车']=val('tx');
+ }
  let bw=0;BASKET.forEach(b=>bw+=val('bp_'+b[0])*val('bq_'+b[0]));
- const fd={'超市买菜':bw*val('dc')*val('hm')/17*W,'外食':val('om')*val('op')*W,'咖啡奶茶':val('cf')*val('cp')*W};
- const ot={};P.filter(p=>p[4]==='other').forEach(p=>ot[p[1]]=val(p[0]));
+ const hm=Math.max(0,21-val('om')-2);
+ fd['超市买菜']=bw*val('dc')*hm/17*W*(S.home==='couple'?0.9:1);fd['外食']=val('om')*val('op')*W;fd['咖啡奶茶']=val('cf')*val('cp')*W;
+ ['ph','ty','hc','cl','gy','fn','so','tn'].forEach(k=>ot[P.find(p=>p[0]===k)[1]]=val(k));
+ ot['药品和小病']=val('md');ot['银行和杂费']=val('bk');
+ if(S.intl)yr['UHIP 医保']=val('uh')/12;
+ if(val('ht')>0){yr['回国机票']=val('ht')*val('fl')/12;yr['回国礼物']=val('ht')*val('gf')/12}
+ yr['牙科和眼镜']=val('de');yr['节日和生日礼物']=val('fs')/12;yr['冬季衣物']=val('wc')/12;
  const sum=o=>Object.values(o).reduce((s,v)=>s+v,0);
- const parts={h:hs,t:tr,f:fd,o:ot},p={h:sum(hs),t:sum(tr),f:sum(fd),o:sum(ot)};
- return {a,dl,kmM,parts,p,t:p.h+p.t+p.f+p.o,bw};
+ const parts={h:hs,t:tr,f:fd,o:ot,y:yr},p={h:sum(hs),t:sum(tr),f:sum(fd),o:sum(ot),y:sum(yr)};
+ const mins=dl.map(km=>car?km/35*60:km/20*60+10);
+ return {a,dl,mins,kmM,ttcN,parts,p,t:p.h+p.t+p.f+p.o+p.y,bw};
 }
-const CATS=[['h','住房','--s1'],['t','交通','--s2'],['f','吃饭','--s3'],['o','其他','--s4']];
-const ICON={
- h:'<svg viewBox="0 0 36 36"><rect width="36" height="36" rx="12" fill="var(--s1)"/><path d="M9 18 18 10l9 8v9H9z" fill="#fff"/><rect x="15" y="20" width="6" height="7" rx="1.5" fill="var(--s1)"/></svg>',
- tcar:'<svg viewBox="0 0 36 36"><rect width="36" height="36" rx="12" fill="var(--s2)"/><path d="M8 21q1-6 6-6h8q4 0 6 6v4H8z" fill="#fff"/><circle cx="13" cy="25" r="3" fill="var(--s2)" stroke="#fff" stroke-width="2"/><circle cx="23" cy="25" r="3" fill="var(--s2)" stroke="#fff" stroke-width="2"/></svg>',
- ttransit:'<svg viewBox="0 0 36 36"><rect width="36" height="36" rx="12" fill="var(--s2)"/><rect x="10" y="8" width="16" height="18" rx="4" fill="#fff"/><rect x="12" y="11" width="12" height="6" rx="1.5" fill="var(--s2)"/><circle cx="14" cy="22" r="1.6" fill="var(--s2)"/><circle cx="22" cy="22" r="1.6" fill="var(--s2)"/><path d="M12 26l-2 3M24 26l2 3" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>',
- f:'<svg viewBox="0 0 36 36"><rect width="36" height="36" rx="12" fill="var(--s3)"/><path d="M8 17h20q0 9-10 9T8 17z" fill="#fff"/><path d="M14 14q0-3 2-4M19 14q0-3 2-4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
- o:'<svg viewBox="0 0 36 36"><rect width="36" height="36" rx="12" fill="var(--s4)"/><path d="M11 14h14l-1.5 13h-11z" fill="#fff"/><path d="M14 14q0-5 4-5t4 5" stroke="#fff" stroke-width="2" fill="none"/></svg>'
-};
-// 地图投影
-const X=l=>(l+79.72)/0.62*600,Y=l=>(43.92-l)/0.40*500;
-const LX=x=>x/600*0.62-79.72,LY=y=>43.92-y/500*0.40;
+const CATS=[['h','住房','--s1'],['t','交通','--s2'],['f','吃饭','--s3'],['o','日常','--s4'],['y','年度开销摊到每月','--s5']];
+function withS(patch,fn){const keep=S;S=structuredClone(S);patch(S);try{return fn()}finally{S=keep}}
+function range(a){
+ const c=calc(a),base=c.t,A=S.ans,vars=[];
+ const v=(k,lo,hi)=>vars.push([k,Math.max(0,lo),hi]);
+ if(A.lunch==null){v('om',val('om')-2,val('om')+3);v('op',val('op')-5,val('op')+7)}
+ v('cf',val('cf')-(A.lunch==null?2:1),val('cf')+(A.lunch==null?3:2));
+ if(S.ask&&A.mom==null)v('ht',0,2);
+ if(A.so==null)v('so',20,120);if(A.fn==null)v('fn',15,90);if(A.cl==null)v('cl',20,120);
+ if(S.car!=='no'&&!S.touched)v('dp',val('dp')-75,val('dp')+150);
+ let dn=(c.p.h*0.05)**2,up=dn;
+ vars.forEach(([k,lo,hi])=>{const l=withS(s=>s.v[k]=lo,()=>calc(a).t),h=withS(s=>s.v[k]=hi,()=>calc(a).t);dn+=Math.max(0,base-Math.min(l,h))**2;up+=Math.max(0,Math.max(l,h)-base)**2});
+ if(A.month)rnd().forEach(e=>{if(e[1]<0)dn+=e[1]**2;else up+=e[1]**2});
+ return {c,lo:base-Math.sqrt(dn),hi:base+Math.sqrt(up)};
+}
+const stars=()=>2+(S.ans.lunch!=null?1:0)+(S.ans.month?1:0)+(S.touched?1:0);
+const starTxt=n=>'★'.repeat(n)+'☆'.repeat(5-n);
+const EV=[
+ ['TTC 信号故障，怕迟到只好打 Uber',18,'t'],['错过末班车，打车回家',32,'t'],['停车罚单，计时器多停了 10 分钟',50,'c'],['油价一周涨了 10 分',12,'c'],['冬天爆胎，补胎加平衡',120,'c'],
+ ['No Frills 鸡蛋特价，囤了两打',-4,'a'],['Costco 囤货，平均下来省了',-25,'a'],['室友生日凑份子',20,'a'],['手机屏幕碎了',150,'a'],['感冒买药',25,'a'],
+ ['朋友请客吃饭',-30,'a'],['信用卡返现到账',-20,'a'],['下雪买了把雪铲',25,'a'],['外卖平台送了满减券',-10,'a'],['超市黄标肉打折',-8,'a']
+];
+function rnd(){const car=S.car!=='no',pool=EV.filter(e=>e[2]==='a'||(e[2]==='c')===car);const out=[];let s=S.seed,g=0;while(out.length<3&&g++<200){s=(s*37+11)%101;const e=pool[s%pool.length];if(!out.includes(e))out.push(e)}return out}
+const X=l=>(l+79.72)/0.62*600,Y=l=>(43.92-l)/0.40*500,LX=x=>x/600*0.62-79.72,LY=y=>43.92-y/500*0.40;
 const SHORE=[[-79.72,43.53],[-79.62,43.555],[-79.55,43.585],[-79.50,43.615],[-79.47,43.632],[-79.40,43.634],[-79.37,43.640],[-79.33,43.652],[-79.28,43.670],[-79.23,43.700],[-79.18,43.742],[-79.10,43.79]];
 const BOUND=[[-79.545,43.588],[-79.64,43.752],[-79.17,43.855],[-79.115,43.79]];
 const pts=a=>a.map(([x,y])=>`${X(x).toFixed(1)},${Y(y).toFixed(1)}`).join(' ');
-function drawMap(r){
- const vis=new Set(r.map(x=>x.a.k));
- let s=`<rect width="600" height="500" fill="var(--land)"/><polygon points="${pts(SHORE)} 600,500 0,500" fill="var(--lake)"/>`;
+function mapSvg(id,res){
+ const vis=new Set(areas().map(a=>a.k)),m=res?Object.fromEntries(res.map(x=>[x.a.k,x])):{};
+ let s=`<svg class="map" id="${id}" viewBox="0 0 600 500" role="img" aria-label="多伦多示意地图"${id==='pmap'&&S.pick>=0?' style="cursor:crosshair"':''}><rect width="600" height="500" fill="var(--land)"/><polygon points="${pts(SHORE)} 600,500 0,500" fill="var(--lake)"/>`;
  s+=`<polyline points="${pts(BOUND)}" fill="none" stroke="var(--sub)" stroke-width="1.5" stroke-dasharray="6 5" opacity=".6"/>`;
- s+=`<text x="${X(-79.42)}" y="${Y(43.60)}" font-size="20" fill="var(--sub)" text-anchor="middle">安大略湖</text>`;
- s+=`<text x="${X(-79.36)}" y="${Y(43.885)}" font-size="17" fill="var(--sub)" text-anchor="middle">多伦多市界（示意）</text>`;
- AREAS.forEach(a=>{const on=vis.has(a.k),sel=a.k===S.sel;s+=`<g opacity="${on?1:.35}"><circle cx="${X(a.lng)}" cy="${Y(a.lat)}" r="${sel?11:8}" fill="${sel?'var(--s1)':'var(--sub)'}" stroke="var(--land)" stroke-width="2"/><text x="${X(a.lng)}" y="${Y(a.lat)+28}" font-size="21" text-anchor="middle" fill="var(--ink)" font-weight="${sel?700:400}">${a.zh}</text></g>`});
+ s+=`<text x="${X(-79.25)}" y="${Y(43.60)}" font-size="20" fill="var(--sub)" text-anchor="middle">安大略湖</text>`;
+ AREAS.forEach(a=>{if(!vis.has(a.k))return;const sel=a.k===S.sel,r=m[a.k];
+  s+=`<g><circle cx="${X(a.lng)}" cy="${Y(a.lat)}" r="${sel?11:8}" fill="${sel?'var(--s1)':'var(--sub)'}" stroke="var(--land)" stroke-width="2"/><text x="${X(a.lng)}" y="${Y(a.lat)+28}" font-size="20" text-anchor="middle" fill="var(--ink)" font-weight="${sel?700:400}">${a.zh}</text>${r?`<text x="${X(a.lng)}" y="${Y(a.lat)+50}" font-size="17" text-anchor="middle" fill="var(--sub)">${money(r.t)} · ${Math.round(r.mins[0]||0)} 分</text>`:''}</g>`});
  S.dests.forEach((d,i)=>{const [la,ln]=dPos(d),x=X(ln),y=Y(la);s+=`<g><path d="M${x} ${y} l-14 -20 a17 17 0 1 1 28 0z" fill="var(--acc)" stroke="var(--land)" stroke-width="2"/><text x="${x}" y="${y-27}" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">${i+1}</text></g>`});
- $('map').innerHTML=s;
- $('pickmsg').innerHTML=S.pick>=0?`<div class="pickmsg">点地图放置地点 ${S.pick+1}</div>`:'';
+ return s+'</svg>';
 }
-function controls(){
- document.querySelectorAll('#segHome button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.home));
- document.querySelectorAll('#segMode button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.mode));
- $('gta').checked=!!S.gta;
- $('tiers').innerHTML=TIERS.map((t,i)=>`<button type="button" class="tier${S.tier===i?' on':''}" data-tier="${i}"><span class="lv">${[0,1,2,3,4].map(j=>`<i class="${j<=i?'f':''}"></i>`).join('')}</span><b>${t.n}</b><small>${t.d}</small><span class="tc"></span></button>`).join('');
- const car=S.mode==='car';
- $('destHint').textContent=car?'每个地点填每周去几天和那里的停车费（元/天）。停车费默认值除约克大学外都是估计。':'每个地点填每周去几天，按往返两次乘车算。';
- const opts=PLACES.map(p=>`<option value="${p[0]}">${p[1]}</option>`).join('')+'<option value="custom">在地图上点选…</option>';
- $('dests').innerHTML=S.dests.map((d,i)=>`<div class="dest"><span class="no">${i+1}</span><select data-i="${i}" class="dsel" aria-label="地点 ${i+1}">${opts}</select><button class="icon" type="button" data-rm="${i}" aria-label="删除地点 ${i+1}"${S.dests.length<2?' disabled':''}>×</button>
-  <div class="opts"><label>每周 <input type="number" data-di="${i}" data-f="days" value="${d.days}" min="0" max="7" step="1" aria-label="地点 ${i+1} 每周天数"> 天</label>${car?`<label>停车 $<input type="number" data-di="${i}" data-f="park" value="${d.park}" min="0" step="any" aria-label="地点 ${i+1} 停车费"> /天</label>`:''}${d.p==='custom'?`<button class="btn sm" type="button" data-pick="${i}">重新点选</button>`:''}</div></div>`).join('');
- S.dests.forEach((d,i)=>{document.querySelector(`.dsel[data-i="${i}"]`).value=d.p});
- $('addDest').disabled=S.dests.length>=4;
- $('tTitle').textContent=car?'开车习惯':'坐公交';
- $('tHint').innerHTML=car?'车险按住的区不同，见各区数据。':`<span class="seg" id="segFare" style="display:flex;margin-bottom:6px"><button type="button" data-v="adult" class="${S.fare==='adult'?'on':''}">成人按次（封顶）</button><button type="button" data-v="stu" class="${S.fare==='stu'?'on':''}">大专学生月票</button></span>只按 TTC 计价。住在或去往周边城市时可能还要付 YRT 或 MiWay 的车费。`;
- $('fT').innerHTML=P.filter(p=>p[4]===(car?'car':'transit')).map(field).join('');
- $('fFood').innerHTML=P.filter(p=>p[4]==='food').map(field).join('');
- $('fOther').innerHTML=`<div>${P.filter(p=>p[4]==='other').slice(0,4).map(field).join('')}</div><div>${P.filter(p=>p[4]==='other').slice(4).map(field).join('')}</div>`;
- $('basket').innerHTML='<tr><th>商品</th><th>单价</th><th>每周用量</th><th>每周</th></tr>'+BASKET.map(b=>`<tr><td>${b[1]}</td><td id="bu_${b[0]}"></td><td>${num('bq_'+b[0],`aria-label="${b[1]} 每周用量"`)}</td><td id="bt_${b[0]}"></td></tr>`).join('');
- const pr=P.filter(p=>p[4]==='price');
- $('prices').innerHTML='<tr><th>项目</th><th>数值</th><th>来源 · 日期</th><th></th></tr>'+pr.map(p=>`<tr><td>${p[1]}${p[3]?`<br><small style="color:var(--sub)">${p[3]}</small>`:''}</td><td>${num(p[0],`aria-label="${p[1]}"`)}</td><td class="src">${srcCell(p[5])}</td><td>${S.v[p[0]]!==undefined?`<button class="btn sm" type="button" data-undo="${p[0]}">还原</button>`:''}</td></tr>`).join('');
- const sh=AREAS.filter(a=>a.city||S.gta);
- $('areas').innerHTML='<tr><th>区</th>'+AF.map(f=>`<th>${f[1]}</th>`).join('')+'</tr>'+sh.map(a=>`<tr><td>${a.zh}<br><small style="color:var(--sub)">${a.en}</small></td>`+AF.map(([f])=>{const k=`${a.k}_${f}`;return `<td>${num(k,`aria-label="${a.zh} ${f}"`)}${a.s[f]==='est'?'<span class="est">估</span>':''}${S.v[k]!==undefined?` <button class="btn sm" type="button" data-undo="${k}">还原</button>`:''}</td>`}).join('')+'</tr>').join('');
- const used=[...new Set(sh.flatMap(a=>AF.map(([f])=>a.s[f])))].filter(s=>s!=='est');
- $('areaSrc').innerHTML='来源：'+used.map(srcCell).join('；')+'。一居室的多伦多各区数字是按 Rentals.ca 全市一居室均价 $2,220（2026-09）和 CMHC 各分区差距推算的。';
-}
-function results(){
- const r=AREAS.filter(a=>a.city||S.gta).map(calc).sort((x,y)=>x.t-y.t);
- if(!r.some(x=>x.a.k===S.sel))S.sel=r[0].a.k;
- const max=r[r.length-1].t;
- $('topAmt').textContent=money(r[0].t);
- $('topTxt').textContent=`最省的是${r[0].a.zh}（${r[0].a.en}），每月最低支出；最贵的${r[r.length-1].a.zh}要 ${money(max)}。`;
- $('sumLine').textContent=`${S.home==='room'?'合租单间':'独居一居室'}，${S.mode==='car'?'开车':'坐公交'}，去 ${S.dests.map(dName).join('、')}。`;
- $('lgT').textContent=S.mode==='car'?'开车':'公交';
- $('rank').innerHTML=r.map((x,i)=>`<button type="button" class="bar${x.a.k===S.sel?' on':''}" data-k="${x.a.k}"><b>${i+1}. ${x.a.zh}<small>${x.a.en}</small></b><span class="track" style="width:${(x.t/max*100).toFixed(1)}%">${CATS.map(([c,l,v])=>`<i style="background:var(${v});flex:${x.p[c].toFixed(1)}" data-l="${l} ${money(x.p[c])}"></i>`).join('')}</span><span class="amt">${money(x.t)}</span></button>`).join('');
- const s=r.find(x=>x.a.k===S.sel);
- $('brkTitle').textContent=`${s.a.zh}每月明细：${money(s.t)}`;
- $('brkHint').textContent=S.dests.map((d,i)=>`到${dName(d)}约 ${Math.round(s.dl[i])} 公里`).join('，')+(S.mode==='car'?`；每月开车约 ${Math.round(s.kmM).toLocaleString('en-CA')} 公里`:'')+`；一年合计 ${money(s.t*12)}。`;
- $('brk').innerHTML=CATS.map(([c,l])=>`<div class="cat"><h3>${ICON[c==='t'?'t'+S.mode:c]}${c==='t'?(S.mode==='car'?'开车':'公交'):l}<em>${money(s.p[c])}</em></h3><ul>${Object.entries(s.parts[c]).map(([k,v])=>`<li><span>${esc(k)}</span><span>${money(v)}</span></li>`).join('')}</ul></div>`).join('');
- BASKET.forEach(b=>{const u=val('bp_'+b[0]);$('bu_'+b[0]).textContent='$'+u.toFixed(2);$('bt_'+b[0]).textContent='$'+(u*val('bq_'+b[0])).toFixed(2)});
- $('basketSum').textContent=`原价每周 $${s.bw.toFixed(2)}，乘价格系数后 $${(s.bw*val('dc')).toFixed(2)}，按 ${val('hm')} 顿折算每月约 ${money(s.parts.f['超市买菜'])}。`;
- drawMap(r);
- scenarios();
- save();
-}
-
-const TIERS=[
- {n:'铁公鸡',d:'能省则省，连空气都想打折',home:'room',v:{hm:21,om:0,cf:0,dc:0.85,ph:25,ty:20,hc:0,cl:20,gy:0,fn:10,xk:20,dp:120,lp:7}},
- {n:'精打细算',d:'偶尔犒劳自己，但每笔都记账',home:'room',v:{hm:18,om:2,op:18,cf:1,cp:5,dc:0.88,ph:30,ty:25,hc:15,cl:30,gy:15,fn:25,xk:35,dp:150,lp:7.5}},
- {n:'普通人',d:'该花就花，月底刚好够',home:'room',v:{}},
- {n:'小资',d:'咖啡要手冲，周末要 brunch',home:'alone',v:{hm:10,om:10,op:28,cf:7,cp:7,dc:1,ph:55,ty:50,hc:45,cl:120,gy:60,fn:120,xk:80,dp:400,lp:9}},
- {n:'奢靡',d:'钱包主要用来展示',home:'alone',v:{hm:3,om:18,op:60,cf:14,cp:8,dc:1.15,ph:85,ty:120,hc:120,cl:400,gy:180,fn:400,xk:150,dp:1200,lp:12}}
+const avatar=c=>`<svg viewBox="0 0 46 46" aria-hidden="true"><rect width="46" height="46" rx="16" fill="${c}"/><circle cx="23" cy="18" r="8" fill="#ffe3c7"/><path d="M15 16q1-9 8-9t8 9q-4-4-8-4t-8 4z" fill="#2b2d35"/><path d="M10 42q2-13 13-13t13 13z" fill="#fff"/></svg>`;
+const HERO=`<svg viewBox="0 0 480 300" role="img" aria-label="多伦多天际线和小汽车的扁平插画"><rect width="480" height="300" fill="var(--sky)"/><circle cx="390" cy="66" r="32" fill="#ffd36b"/><path d="M0 215 Q120 178 240 205 T480 196 V300 H0Z" fill="var(--hill)"/><g fill="var(--bld)"><rect x="40" y="140" width="46" height="95" rx="8"/><rect x="96" y="112" width="40" height="123" rx="8"/><rect x="250" y="130" width="52" height="105" rx="8"/><rect x="312" y="155" width="40" height="80" rx="8"/><rect x="360" y="122" width="48" height="113" rx="8"/></g><g fill="var(--bld2)"><rect x="196" y="36" width="10" height="199" rx="5"/><ellipse cx="201" cy="100" rx="18" ry="10"/><rect x="198" y="16" width="6" height="28" rx="3"/><rect x="150" y="160" width="36" height="75" rx="8"/><rect x="216" y="174" width="28" height="61" rx="8"/></g><g fill="#fff" opacity=".75"><rect x="50" y="152" width="10" height="10" rx="3"/><rect x="66" y="152" width="10" height="10" rx="3"/><rect x="50" y="170" width="10" height="10" rx="3"/><rect x="262" y="142" width="10" height="10" rx="3"/><rect x="280" y="160" width="10" height="10" rx="3"/><rect x="372" y="134" width="10" height="10" rx="3"/><rect x="390" y="152" width="10" height="10" rx="3"/></g><rect x="0" y="246" width="480" height="54" fill="light-dark(#9aa3b5,#2a2f3a)"/><g fill="#fff" opacity=".8"><rect x="20" y="271" width="40" height="5" rx="2"/><rect x="110" y="271" width="40" height="5" rx="2"/><rect x="200" y="271" width="40" height="5" rx="2"/><rect x="380" y="271" width="40" height="5" rx="2"/></g><g transform="translate(270 222)"><path d="M10 30 Q14 8 40 6 H86 Q104 6 116 24 L132 28 Q142 30 142 42 V50 H6 V38 Q6 32 10 30Z" fill="var(--acc)"/><path d="M44 12 H82 Q94 12 102 24 H36 Q38 14 44 12Z" fill="light-dark(#e6f0ff,#9cc0ff)"/><circle cx="36" cy="52" r="13" fill="#2b2d35"/><circle cx="36" cy="52" r="5" fill="#d9dbe2"/><circle cx="112" cy="52" r="13" fill="#2b2d35"/><circle cx="112" cy="52" r="5" fill="#d9dbe2"/></g></svg>`;
+const persona=()=>PERSONAS.find(p=>p.k===S.persona);
+function best(){const r=areas().map(calc).sort((x,y)=>x.t-y.t);if(!r.some(x=>x.a.k===S.sel))S.sel=r[0].a.k;return r}
+function mini(){best();const g=range(selA());return `<div class="mini"><span>${esc(g.c.a.zh)} · 每月最可能</span><b>${money(g.c.t)}</b><span>${money(g.lo)}–${money(g.hi)} <span class="stars">${starTxt(stars())}</span></span></div>`}
+const dots=n=>`<div class="dots">${[0,1,2,3].map(i=>`<i class="${i<n?'f':''}"></i>`).join('')}</div>`;
+const SCENES=[
+ {k:'lunch',t:'12:30 · 午饭',say:a=>`肚子叫了。在${a.zh}的日子里，你的午饭一般是？`,def:1,o:[['基本带饭','微波炉前排队也是一种社交'],['一半一半','周一带饭的决心，通常撑到周三'],['基本在外面吃','楼下的店员已经认识你了']],ap:(s,i)=>{s.ans.lunch=i;setFood(s)}},
+ {k:'dinner',t:'19:00 · 晚饭',say:()=>'回到家，冰箱里有半颗洋葱和两个鸡蛋。晚饭？',def:1,o:[['自己做','番茄炒蛋是我的看家菜'],['偶尔叫外卖','累的时候 Uber Eats 一下'],['经常外卖或聚餐','厨房主要用来放外卖盒']],ap:(s,i)=>{s.ans.dinner=i;setFood(s)}},
+ {k:'mom',ask:1,t:'21:30 · 妈妈来电',say:()=>'"吃饭了吗？过年回来吗？一年能回来几次啊？"',def:1,o:[['今年不回了','视频拜年，红包电子转账'],['回一次','春节必须回，行李箱塞满带货'],['两次以上','想家就回，机票就是乡愁']],ap:(s,i)=>{s.ans.mom=i;s.v.ht=i}}
 ];
-const TK=[...new Set(TIERS.flatMap(t=>Object.keys(t.v)))];
-function applyTier(st,i){const t=TIERS[i];TK.forEach(k=>delete st.v[k]);Object.entries(t.v).forEach(([k,v])=>{if(v!==D[k])st.v[k]=v});st.home=t.home;st.tier=i}
-function withS(patch,fn){const keep=S;S=structuredClone(S);patch(S);try{return fn()}finally{S=keep}}
-function scenarios(){
- const a=AREAS.find(x=>x.k===S.sel),base=calc(a).t;
- TIERS.forEach((t,i)=>{const v=i===S.tier?base:withS(s=>applyTier(s,i),()=>calc(a).t),el=document.querySelector(`[data-tier="${i}"] .tc`);if(el){const df=v-base;el.innerHTML=`${money(v)}/月${i===S.tier?'':` <span class="diff ${df>0?'up':'dn'}">${df>0?'+':'−'}${money(Math.abs(df))}</span>`}`}});
- const L=[['现在的设置',base,1]];
- L.push([S.mode==='car'?'不开车，改坐公交':'改成开车',withS(s=>s.mode=s.mode==='car'?'transit':'car',()=>calc(a).t)]);
- L.push([S.home==='room'?'改成独居一居室':'改成合租单间',withS(s=>s.home=s.home==='room'?'alone':'room',()=>calc(a).t)]);
- const best=AREAS.filter(x=>x.city||S.gta).map(calc).sort((x,y)=>x.t-y.t)[0];
- if(best.a.k!==a.k)L.push([`搬到${best.a.zh}`,best.t]);
- const max=Math.max(...L.map(x=>x[1]));
- $('scTitle').textContent=`在${a.zh}，再换一个条件呢？`;
- $('scHint').textContent='每一行只改一个条件，其他保持现在的设置。绿色是每月能省的，橙色是要多花的。';
- $('scen').innerHTML=L.map(([n,t,c])=>{const df=t-base;return `<div class="sc${c?' cur':''}"><span>${n}</span><span class="tw"><div class="tr" style="width:${(t/max*100).toFixed(1)}%"></div></span><span class="amt">${money(t)}</span><span class="diff ${c?'':df>0?'up':'dn'}">${c?'':(df>0?'+':'−')+money(Math.abs(df))}</span></div>`}).join('');
-}
-// 一天模拟
-const TX=[
- {wake:['6:15，闹钟免费，阳光也免费。你在{area}的合租小屋醒来，用昨晚剩饭煮了一锅粥，成本还不如一颗甜甜圈。','6:30 起床，室友的锅还泡在水池里，但水电网含在房租里，你洗了个心安理得的热水澡，洗了 3 分钟整。'],
-  car:['开车去{dest}，{km} 公里。为了省油你不开暖气，全程靠意志力取暖，到了停在最远的免费车位，顺便当晨跑。','去{dest}的路上，你在每个黄灯前都温柔地松油门。{km} 公里开出了驾校考试的标准。'],
-  bus:['刷 PRESTO 去{dest}。地铁上没座位，你说这是免费的核心训练课。','{dest}到了。你算过，这个月再坐几次就封顶了，从此每一趟都是白赚。'],
-  lunch:['午饭：自带鸡胸肉配米饭，第 4 天。同事问吃不腻吗，你说腻的是他们的信用卡账单。','微波炉前排队 10 分钟，热好饭盒。午饭花费 0 元，外加一份没人能看到的自豪感。'],
-  aft:['下午同事拼单奶茶，你说在戒糖。其实戒掉的是那 6 块钱。','下午刷到 No Frills 鸡蛋特价，立刻加进购物清单。这是今天最刺激的事。'],
-  din:['晚饭番茄炒蛋，番茄是黄标打折的，蛋是上周囤的，味道是自由的。','晚饭用剩菜做了"创意炒饭"。冰箱清空，钱包满格。'],
-  night:['睡前看免费的 YouTube，规划明天的饭盒。你觉得自己今天又赢了通胀一局。','睡前打开记账 App，确认今天没有一笔"冲动消费"，安心入睡。']},
- {wake:['7:00 起床，煎蛋配吐司，咖啡是自己在家冲的速溶，你称它为"{area}手冲"。','7:10 起床，花 5 分钟决定今天要不要买咖啡，最后决定周五再说。'],
-  car:['开车去{dest}，{km} 公里。你知道哪个加油站周二便宜 2 分钱，并且为此感到骄傲。','去{dest}的路上听免费播客，学了一集理财，觉得自己离财务自由又近了 0.1%。'],
-  bus:['坐 TTC 去{dest}，一路刷着超市 flyer 比价。','{dest}到了。你在地铁上背完了本周特价清单。'],
-  lunch:['午饭带饭，但加了一个溏心蛋，算是对自己的奖励。','午饭吃自带的意面。肉酱是周日一次做了 5 份的，效率拉满。'],
-  aft:['下午的咖啡是这周唯一一杯外面买的，你小口小口地喝了一下午。','下午犹豫要不要买那件打折外套，加进收藏夹，等它再降一次。'],
-  din:['晚饭在家做咖喱鸡，顺手多做一份明天带饭。','晚饭和朋友 AA 吃了碗拉面，你点了最基础款，加蛋都没舍得。'],
-  night:['睡前在 Facebook Marketplace 看二手家具，看了一小时，什么都没买，很满足。','睡前记账：今天花得刚好在预算里，你给自己点了个赞。']},
- {wake:['7:30 起床，烤面包抹花生酱，再刷 5 分钟手机。{area}的早晨，平平无奇，刚刚好。','7:20 被闹钟叫醒，按了两次"再睡 5 分钟"，最后吃了根香蕉冲出门。'],
-  car:['开车去{dest}，{km} 公里，401 照例堵了一会儿，你跟着电台一起骂了两句。','去{dest}的路上停了一次车加油，看到油价，叹了口气，像每个多伦多人一样。'],
-  bus:['坐 TTC 去{dest}，地铁短暂停了一下，广播说"信号问题"，全车人默契地叹气。','去{dest}的路上在地铁站换乘，跟着人流走，脑子还没完全醒。'],
-  lunch:['午饭懒得带饭，和同事去楼下吃了份 20 块的套餐，含税含小费，心疼两秒。','午饭在外面吃了碗越南粉，加了一份牛肉，觉得人生值得。'],
-  aft:['下午有点困，但咖啡留给周三，今天靠意志力撑过去。','下午开了两个会，摸了一会儿鱼，查了查周末去哪玩。'],
-  din:['晚饭回家做了个简单的炒菜，配米饭，健康又省事。','晚饭煮了意面，开罐番茄酱，十五分钟搞定。'],
-  night:['晚上追了两集剧，订阅费分摊下来一天几毛钱。','睡前想着要开始健身，然后想着明天再说。']},
- {wake:['8:00 起床，独居一居室的阳光只属于你。手冲一杯精品豆，拍照，配文"慢生活"。','7:45 起床，做了牛油果吐司和燕麦奶拿铁，{area}的早晨被你过成了杂志内页。'],
-  car:['开车去{dest}，{km} 公里，车里放着精心挑选的歌单，堵车也像在拍 MV。','去{dest}的路上顺手买了杯燕麦拿铁，停车时还特意选了有遮挡的车位。'],
-  bus:['坐 TTC 去{dest}，降噪耳机一戴，世界都安静了。','去{dest}的路上在地铁里看电子书，一站一章，很有格调。'],
-  lunch:['午饭和同事去吃 poke bowl，加了牛油果和三文鱼，28 块，"对自己好一点"。','午饭吃了家新开的韩式拌饭，排了 15 分钟队，拍了照才动筷子。'],
-  aft:['下午第二杯咖啡，这次换了家店，因为"想试试他们的豆子"。','下午去健身房上了节普拉提，会员费不便宜，但镜子里的自己值得。'],
-  din:['晚饭在家做三文鱼沙拉，摆盘十分钟，吃五分钟。','晚饭点了外卖，理由是"今天太累了"，这是本周第三次太累。'],
-  night:['睡前点了香薰蜡烛，在一居室里听黑胶，感觉自己活成了 Pinterest。','睡前逛了会儿 SSENSE，加了两件进购物车，告诉自己"只是看看"。']},
- {wake:['9:00 自然醒，{area}独居公寓的落地窗外是整片天际线。早餐是楼下 brunch 店的班尼迪克蛋，配一杯 8 块的拿铁。','8:30 醒来，私教已经在楼下健身房等你了。你迟到了 15 分钟，但你为这 15 分钟付了钱。'],
-  car:['开着油耗 12 升的大车去{dest}，{km} 公里，代客泊车，你连车钥匙都懒得自己拿。','去{dest}的路上你没看油价，因为你从来不看油价。'],
-  bus:['你坐 TTC 去{dest}，因为想"体验一下普通人的生活"，坐了两站就叫了 Uber。','去{dest}的路上在地铁里被人认出你的限量款外套，你假装没听见。'],
-  lunch:['午饭在 Yorkville 吃了顿 60 块的意大利菜，点了瓶气泡水，因为自来水"口感太普通"。','午饭是商务午餐，鱼子酱只吃了一口，剩下的拍照发了朋友圈。'],
-  aft:['下午第三杯咖啡，你已经喝不出区别了，但你喜欢那个杯子的设计。','下午顺路去 Holt Renfrew，买了件"刚好打折"的外套，打完折 400 块。'],
-  din:['晚饭在 King West 的 omakase，主厨记得你的名字，因为你是这个月第四次来。','晚饭在高级牛排馆，你点了"主厨推荐"，没看价格，因为菜单上本来就没写。'],
-  night:['睡前在 Whole Foods 外卖了一份有机水果，明早大概也不会吃。你在{area}的夜色里刷着信用卡账单，决定明天再看。','睡前订了下周的 spa，顺便把私教课续了一年，花钱的感觉像泡了个热水澡。']}
+function setFood(s){const lo=[0.5,2.5,5][s.ans.lunch??1],dn=[0.5,2.5,5][s.ans.dinner??1],p=PERSONAS.find(x=>x.k===s.persona)||{v:{}};
+ const om=lo+dn+1;s.v.om=om;s.v.op=Math.round((lo*16+dn*26+25)/om);
+ const pom=p.v.om??D.om,pcf=p.v.cf??D.cf;s.v.cf=Math.max(0,Math.round((pcf+0.5*(om-pom))*2)/2)}
+const MQ=[
+ {k:'so',t:'周五晚上',say:'室友在群里喊："火锅走起？"',o:[['宅家','我和沙发有个约会',20],['偶尔去一次','社交和钱包要平衡',60],['每周都去','火锅是第一生产力',120]]},
+ {k:'fn',t:'月初',say:'手机连续弹出扣费提醒：Netflix、Spotify、iCloud……',o:[['只留一个','其他的都靠蹭',15],['留三四个','都是生活必需品',40],['全都要','会员是成年人的玩具',90]]},
+ {k:'cl',t:'周六逛街',say:'一件外套挂着牌子："今日五折"。',o:[['忍住','旧的还能再穿三年',20],['换季买一件','该买的还是要买',50],['买！再来条围巾','五折等于赚了五折',120]]}
 ];
-let seed=1;
-const pick=a=>a[(seed+a.length*7+a[0].length)%a.length];
-function day(){
- const a=AREAS.find(x=>x.k===S.sel)||AREAS[0],c=calc(a),t=S.tier??2,X=TX[t],d0=S.dests[0];
- const pd=v=>v/30.4,dk=c.dl[0]||0,car=S.mode==='car';
- const outT=Math.min(3,Math.round(val('om')/7)),cupT=Math.max(t>=3?1:0,Math.round(val('cf')/7));
- const g=c.parts.f['超市买菜']/30.4/3;
- const trip=car?2*dk*val('lp')/100*val('gp')+(+d0.park||0)+pd(c.p.t-(c.parts.t['油费']||0)-(c.parts.t['停车']||0)+val(a.k+'_park')):(S.fare==='stu'?pd(val('tsp')):2*val('tf'));
- const meal=o=>o?val('op'):g;
- const f=s=>s.replace(/\{area\}/g,a.zh).replace(/\{dest\}/g,dName(d0)).replace(/\{km\}/g,Math.round(dk));
- seed=(seed*7+3)%97;
- const sl=[['7:00','起床',f(pick(X.wake)),pd(c.p.h)+(outT>=3?val('op'):g),'房租分摊 + 早餐'],
-  ['8:15','通勤',f(pick(car?X.car:X.bus)),trip,car?'油费、停车和车辆固定开销分摊':'车费'],
-  ['12:30','午饭',f(pick(X.lunch)),meal(outT>=1),outT>=1?'外食':'自己做'],
-  ['15:00','下午',f(pick(X.aft)),cupT*val('cp'),cupT?`${cupT} 杯咖啡`:'没花钱'],
-  ['19:00','晚饭',f(pick(X.din)),meal(outT>=2),outT>=2?'外食':'自己做'],
-  ['22:30','睡前',f(pick(X.night)),pd(c.p.o),'手机、日用品、娱乐等分摊']];
- const tot=sl.reduce((s,x)=>s+x[3],0);
- $('dayTitle').textContent=`「${TIERS[t].n}」的一天`;
- $('daySub').textContent=`住在${a.zh}，${S.home==='room'?'合租单间':'独居一居室'}，${car?'开车':'坐公交'}去${dName(d0)}。`;
- const m2=v=>'$'+v.toFixed(2);
- $('dayList').innerHTML=sl.map(x=>`<div class="slot"><div class="tm">${x[1]}</div><div><p>${esc(x[2])}</p><span class="chip">${m2(x[3])} · ${x[4]}</span></div></div>`).join('');
- $('daySum').innerHTML=`<div><b>${m2(tot)}</b><span>今天</span></div><div><b>${money(c.t)}</b><span>这个月</span></div><div><b>${money(c.t*12)}</b><span>一年</span></div>`;
- $('day').dataset.text=`${$('dayTitle').textContent}\n${$('daySub').textContent}\n\n`+sl.map(x=>`${x[0]} ${x[1]}：${x[2]}（${m2(x[3])}）`).join('\n')+`\n\n今天 ${m2(tot)}，这个月约 ${money(c.t)}。`;
- $('copied').textContent='';
+function applyTier(st,i){TK.forEach(k=>delete st.v[k]);Object.entries(TIERS[i].v).forEach(([k,v])=>st.v[k]=v)}
+function tierOf(t,a){const ts=TIERS.map((x,i)=>withS(s=>applyTier(s,i),()=>calc(a).t));let b=0;ts.forEach((v,i)=>{if(Math.abs(v-t)<Math.abs(ts[b]-t))b=i});return TIERS[b].n}
+function badges(c){const b=[],car=S.car!=='no',m=c.mins[0]||0;
+ if(!car&&c.ttcN>=val('tc'))b.push('TTC 封顶达人');
+ if(car&&m>=45)b.push('401 勇士');
+ if(!car&&m>=60)b.push('通勤诗人');
+ if(S.ans.lunch===0&&S.ans.dinner===0)b.push('带饭之王');
+ if(val('om')<=1)b.push('零外卖月');
+ if(val('cf')>=10)b.push('咖啡续命者');
+ if(S.ans.mom===2)b.push('孝顺崽');
+ if(S.ans.so===2)b.push('火锅外交官');
+ if(S.ans.cl===0)b.push('断舍离大师');
+ if(S.ans.fn===2)b.push('会员收藏家');
+ if(S.home==='base')b.push('地下室探险家');
+ if(S.home==='couple')b.push('恋爱理财家');
+ if(S.home==='one'&&c.t>3500)b.push('独居贵族');
+ if(c.t<2000)b.push('多伦多省钱王');
+ return b}
+const incTxt=(inc,t)=>{const r=inc-t;return r>0?`每月结余 <b class="dn">${money(r)}</b>，存够 $10,000 需要约 ${Math.ceil(10000/r)} 个月。`:`每月缺口 <b class="up">${money(-r)}</b>，得想办法开源或节流了。`};
+const V={
+ start(){return `<div class="top"><h1>住在多伦多，<br>一个月要花多少钱？</h1><p>四张卡片，30 秒出你的第一个月支出。再过一天、快进一个月，拿一个属于你的称号。</p></div><div class="hero">${HERO}</div><div class="acts"><button class="btn pri" data-go="q1" type="button">开始模拟</button>${S.persona?`<button class="btn" data-go="result" type="button">继续上次的结果</button>`:''}</div><p class="hint">只算生活支出，不含学费。设置只保存在你自己的浏览器里。</p>`},
+ q1(){return `<div class="top">${dots(1)}<p class="step">第 1 张，共 4 张</p><h1>你是哪种人？</h1><p>选一张最像你的，后面的默认值都从这里来。</p></div><div class="opts">${PERSONAS.map(p=>`<button type="button" class="opt${S.persona===p.k?' on':''}" data-persona="${p.k}">${avatar(p.c)}<span><b>${p.n}</b><small>${p.d}</small></span></button>`).join('')}</div>`},
+ q2(){const opts=PLACES.map(p=>`<option value="${p[0]}">${p[1]}</option>`).join('')+'<option value="custom">在地图上点选…</option>';
+  return `<div class="top">${dots(2)}<p class="step">第 2 张，共 4 张</p><h1>你每周要去哪里？</h1><p>学校或上班的地方，每周去几天。可以再加地点。</p></div>
+  <div class="card">${S.dests.map((d,i)=>`<div class="dest"><span class="no">${i+1}</span><select data-i="${i}" class="dsel" aria-label="地点 ${i+1}">${opts.replace(`value="${d.p}"`,`value="${d.p}" selected`)}</select><button class="icon" type="button" data-rm="${i}" aria-label="删除地点 ${i+1}"${S.dests.length<2?' disabled':''}>×</button><div class="o"><label>每周 <input type="number" data-di="${i}" data-f="days" value="${d.days}" min="0" max="7" step="1" aria-label="地点 ${i+1} 每周天数"> 天</label>${d.p==='custom'?`<button class="btn sm" type="button" data-pick="${i}">重新点选</button>`:''}</div></div>`).join('')}
+  <div class="acts" style="margin-bottom:4px"><button class="btn" type="button" id="addDest"${S.dests.length>=3?' disabled':''}>添加地点</button></div>
+  ${S.pick>=0?`<div class="pickmsg">点地图放置地点 ${S.pick+1}</div>`:''}${mapSvg('pmap')}</div>
+  <div class="acts"><button class="btn" data-go="q1" type="button">上一步</button><button class="btn pri" data-go="q3" type="button">下一步</button></div>`},
+ q3(){return `<div class="top">${dots(3)}<p class="step">第 3 张，共 4 张</p><h1>你想怎么住？</h1><p>这是影响最大的一题，合租和独居每月能差一千多。</p></div><div class="opts">${HOMES.map(h=>`<button type="button" class="opt${S.home===h[0]?' on':''}" data-home="${h[0]}"><span><b>${h[1]}</b><small>${h[2]}</small></span></button>`).join('')}</div><div class="acts"><button class="btn" data-go="q2" type="button">上一步</button></div>`},
+ q4(){const car=S.car!=='no';return `<div class="top">${dots(4)}<p class="step">第 4 张，共 4 张</p><h1>你开车吗？</h1><p>影响第二大的一题。</p></div><div class="opts">${CARS.map(c=>`<button type="button" class="opt${S.car===c[0]?' on':''}" data-car="${c[0]}"><span><b>${c[1]}</b><small>${c[2]}</small></span></button>`).join('')}</div>
+  ${car?`<h2 style="margin:22px 0 10px">拿驾照几年了？</h2><div class="opts">${LICS.map(l=>`<button type="button" class="opt${S.lic===l[0]?' on':''}" data-lic="${l[0]}"><span><b>${l[1]}</b><small>车险约为平均的 ${l[2]} 倍</small></span></button>`).join('')}</div>`:''}
+  <div class="acts"><button class="btn" data-go="q3" type="button">上一步</button><button class="btn pri" data-go="result" type="button">看我的第一个月</button></div>`},
+ result(){const r=best(),g=range(selA()),max=r[r.length-1].t,p=persona();
+  const close=r.length>1&&r[1].t-r[0].t<(g.hi-g.lo)/4;
+  return `<div class="top"><p class="step">${esc(p?p.n:'')} · ${HOMES.find(h=>h[0]===S.home)[1]} · ${CARS.find(c=>c[0]===S.car)[1]}</p><p>住在<b style="color:var(--ink)">${g.c.a.zh}</b>，每月最可能花</p><div class="big">${money(g.c.t)}</div><p class="range">区间 ${money(g.lo)}–${money(g.hi)}　准确度 <span class="stars">${starTxt(stars())}</span></p></div>
+  <div class="acts"><button class="btn pri" data-go="day" type="button">过一天，让它更准</button><button class="btn" data-go="end" type="button">直接看结算</button></div>
+  <div class="card"><h2>各区对比</h2><p class="hint">${close?`${r[0].a.zh}和${r[1].a.zh}差不多，差距小于你的估计误差。`:`最省的是${r[0].a.zh}。`}点一行换成住那里。小字是到地点 1 的单程时间（估）。</p>
+  <div class="legend">${CATS.map(([c,l,v])=>`<span style="--c:var(${v})">${l}</span>`).join('')}</div>
+  <div class="rows" id="rank">${r.map((x,i)=>`<button type="button" class="bar${x.a.k===S.sel?' on':''}" data-k="${x.a.k}"><b>${i+1}. ${x.a.zh}<small>单程 ${Math.round(x.mins[0])} 分钟</small></b><span class="track" style="width:${(x.t/max*100).toFixed(1)}%">${CATS.map(([c,l,v])=>`<i style="background:var(${v});flex:${x.p[c].toFixed(1)}" data-l="${l} ${money(x.p[c])}"></i>`).join('')}</span><span class="amt">${money(x.t)}</span></button>`).join('')}</div>
+  <div class="f" style="margin-top:8px"><label for="gta">也比较周边城市<small>旺市、万锦、列治文山、密西沙加</small></label><input type="checkbox" id="gta" ${S.gta?'checked':''} style="width:24px;height:24px"></div></div>
+  <div class="card"><h2>地图</h2><p class="hint">每个区下面是每月支出和单程分钟数。</p>${mapSvg('rmap',r)}</div>
+  <div class="acts"><button class="btn" data-go="q4" type="button">改开局选择</button></div>`},
+ day(){best();const a=selA(),sc=SCENES.filter(s=>!s.ask||S.ask);
+  return mini()+`<div class="top"><p class="step">过一天</p><h1>周二，${esc(a.zh)}</h1><p>${sc.length} 个选择，每个都会改你的月支出。</p></div>`+sc.map(s=>{const cur=S.ans[s.k];const base=withS(x=>{if(cur==null)s.ap(x,s.def)},()=>calc(a).t);
+   return `<div class="scene"><span class="tm">${s.t}</span><p class="say">${s.say(a)}</p><div class="opts">${s.o.map((o,i)=>{const dv=withS(x=>s.ap(x,i),()=>calc(a).t)-base;return `<button type="button" class="opt${cur===i?' on':''}" data-sc="${s.k}" data-i="${i}"><span><b>${o[0]}</b><small>${o[1]}</small><span class="chip">${Math.abs(dv)<1?'持平':(dv>0?'+':'−')+money(Math.abs(dv))+'/月'}</span></span></button>`}).join('')}</div></div>`}).join('')+
+  `<div class="acts"><button class="btn" data-go="result" type="button">返回</button><button class="btn pri" data-go="month" type="button"${sc.every(s=>S.ans[s.k]!=null)?'':' disabled'}>快进一个月</button></div><p class="hint">选择描述的是"一般情况"，比如午饭选"一半一半"，就按每周 2 到 3 顿外食算。</p>`},
+ month(){best();const a=selA(),c=calc(a),done=MQ.every(q=>S.ans[q.k]!=null);
+  const fixed=[[1,'房租和账单',c.p.h]];if(S.intl)fixed.push([3,'UHIP 医保（按月摊）',val('uh')/12]);if(val('ht')>0)fixed.push([12,`回国机票和礼物（每年 ${val('ht')} 次，按月摊）`,val('ht')*(val('fl')+val('gf'))/12]);fixed.push([20,'节日礼物和冬季衣物（按月摊）',val('fs')/12+val('wc')/12]);
+  const ev=done?rnd():[],evd=[6,15,26];
+  return mini()+`<div class="top"><p class="step">快进一个月</p><h1>日历翻过去了</h1><p>先回答这个月会遇到的三件事。</p></div>`+MQ.map(q=>`<div class="scene"><span class="tm">${q.t}</span><p class="say">${q.say}</p><div class="opts">${q.o.map((o,i)=>`<button type="button" class="opt${S.ans[q.k]===i?' on':''}" data-mq="${q.k}" data-i="${i}"><span><b>${o[0]}</b><small>${o[1]}</small><span class="chip">${money(o[2])}/月</span></span></button>`).join('')}</div></div>`).join('')+
+  (done?`<div class="card"><h2>这个月的日历</h2><p class="hint">蓝色是固定开销，已经算进主数字；橙色是随机事件，只改变波动区间，不改主数字。</p><div class="cal">${Array.from({length:28},(_,i)=>{const d=i+1,f=fixed.find(x=>x[0]===d),e=evd.indexOf(d);return `<div class="${f?'ev':e>=0?'rnd':''}">${d}</div>`}).join('')}</div>
+   <ul class="evl">${fixed.map(f=>`<li><span>${f[0]} 号 · ${f[1]}</span><span>${money(f[2])}</span></li>`).join('')}${ev.map((e,i)=>`<li><span>${evd[i]} 号 · ${e[0]}</span><span class="${e[1]>0?'up':'dn'}">${e[1]>0?'+':'−'}${money(Math.abs(e[1]))}</span></li>`).join('')}</ul>
+   <div class="acts"><button class="btn" type="button" id="reroll">换一批随机事件</button><button class="btn pri" data-go="end" type="button">月底结算</button></div></div>`:'')+`<div class="acts"><button class="btn" data-go="day" type="button">返回</button></div>`},
+ end(){const r=best(),a=selA(),g=range(a),c=g.c,cheap=r[0],tl=tierOf(c.t,a),bd=badges(c),inc=parseFloat(S.income);
+  const tiers=TIERS.map((t,i)=>[t.n,withS(s=>applyTier(s,i),()=>calc(a).t)]);const mx=Math.max(...tiers.map(x=>x[1]),c.t);
+  const same=cheap.a.k===a.k,gap=c.t-cheap.t,close=gap<(g.hi-g.lo)/4,last=r[r.length-1];
+  return `<div class="top"><p class="step">月底结算 · ${esc(persona()?.n||'')}</p><p>你的称号</p><div class="title">${bd[0]||'多伦多生存者'}</div><p>你最像「${tl}」</p></div>
+  <div class="card"><p class="hint" style="margin:0">住在${a.zh}，每月最可能花</p><div class="big" id="endBig">${money(c.t)}</div><p class="range" id="endRange">区间 ${money(g.lo)}–${money(g.hi)}　准确度 <span class="stars">${starTxt(stars())}</span>　一年约 ${money(c.t*12)}</p>
+  ${bd.length>1?`<div class="badges" style="margin-top:12px">${bd.slice(1).map(b=>`<span>${b}</span>`).join('')}</div>`:''}</div>
+  <div class="card"><h2>每月明细</h2><div class="brk">${CATS.map(([k,l,v])=>`<div class="cat"><h3><i style="--c:var(${v})"></i>${l}<em>${money(c.p[k])}</em></h3><ul>${Object.entries(c.parts[k]).map(([n,x])=>`<li><span>${esc(n)}</span><span>${money(x)}</span></li>`).join('')}</ul></div>`).join('')}</div><p class="hint" style="margin:10px 0 0">学费、买车首付和押金不算在每月生活成本里。${S.persona==='nc'?'刚落地第一年还要准备首末月房租、家具约 $600–1,500、厨具日用约 $300（估）。':''}${S.car==='plan'?'打算买车的话，首付和车险押金另算。':''}</p></div>
+  <div class="card"><h2>平行人生</h2>${same?`<p style="margin:0">你已经住在最省的${a.zh}了。住到最贵的${last.a.zh}，每月要多花 ${money(last.t-c.t)}，单程通勤 ${Math.round(last.mins[0])} 分钟。</p>`:`<p style="margin:0">${close?`同样的你住在${cheap.a.zh}，每月只省 ${money(gap)}，小于估计误差，两边差不多。`:`同样的你住在${cheap.a.zh}，每月能省 ${money(gap)}，一年 ${money(gap*12)}。`}单程通勤从 ${Math.round(c.mins[0])} 分钟变成 ${Math.round(cheap.mins[0])} 分钟。</p><div class="acts"><button class="btn" type="button" data-k="${cheap.a.k}">换成住${cheap.a.zh}</button></div>`}</div>
+  <div class="card"><h2>换种活法</h2><p class="hint">同一个区，套用 5 档生活方式的吃饭和日常开销。</p>${tiers.map(([n,t])=>{const df=t-c.t;return `<div class="sc${n===tl?' cur':''}"><span>${n}${n===tl?'（最像你）':''}</span><span class="tw"><div class="tr" style="width:${(t/mx*100).toFixed(1)}%"></div></span><span class="amt">${money(t)}</span><span class="diff ${df>0?'up':'dn'}">${Math.abs(df)<1?'':(df>0?'+':'−')+money(Math.abs(df))}</span></div>`}).join('')}</div>
+  <div class="card share"><h2>分享卡</h2><p class="hint">手机上长按图片保存，或用下面的按钮。</p><img id="shareImg" alt="分享卡：显示住的区、每月支出和称号"><div class="acts"><a class="btn pri" id="dl" download="我的多伦多生活成本.png" style="text-decoration:none;display:flex;align-items:center;justify-content:center">保存图片</a><button class="btn" type="button" id="copy">复制文字</button></div><p class="hint" id="copied"></p></div>
+  <div class="card"><h2>收入（可选）</h2><p class="hint">填每月到手收入，看看能剩多少。</p><div class="f"><label for="inc">每月到手收入（$）</label><input type="number" id="inc" value="${esc(S.income)}" min="0" step="any" inputmode="decimal"></div><p id="incOut" style="margin:10px 0 0">${isFinite(inc)&&inc>0?incTxt(inc,c.t):''}</p></div>
+  <div class="acts"><button class="btn" data-go="result" type="button">回到各区对比</button><button class="btn" data-go="q1" type="button">重新开局</button></div>
+  ${advanced()}`}
+};
+const num=(k,ex='')=>`<input type="number" data-k="${k}" value="${val(k)}" step="any" min="0" inputmode="decimal"${S.v[k]!==undefined&&S.v[k]!==D[k]?' class="mod"':''} ${ex}>`;
+const field=p=>`<div class="f"><label>${p[1]}${p[3]?`<small>${p[3]}</small>`:''}</label>${num(p[0],`aria-label="${p[1]}"`)}</div>`;
+const srcCell=s=>{const x=SRC[s];return s==='est'?'<span class="est">估</span>':`<a href="${x[1]}" target="_blank" rel="noopener">${x[0]}</a> · ${x[2]}`};
+function advanced(){const car=S.car!=='no',sh=areas();
+ return `<details class="adv card"${S.advOpen?' open':''} id="adv"><summary>高级设置</summary><p class="hint">从你的选择推算出来的数字都在这里，可以逐项改。改过任何一项，准确度会多一颗星。橙色框表示和原始数据不同。</p>
+ <h2>${car?'开车':'坐车'}</h2>${P.filter(p=>p[4]===(car?'car':'transit')).map(field).join('')}${car?S.dests.map((d,i)=>`<div class="f"><label>地点 ${i+1} 停车（$/天）<small>${esc(dName(d))}</small></label><input type="number" data-di="${i}" data-f="park" value="${d.park||0}" min="0" step="any" aria-label="地点 ${i+1} 停车费"></div>`).join(''):`<div class="f"><label for="fare">票种</label><select id="fare"><option value="adult"${S.fare==='adult'?' selected':''}>成人按次（封顶）</option><option value="stu"${S.fare==='stu'?' selected':''}>大专学生月票（仅 TTC）</option></select></div>`}
+ <h2 style="margin-top:16px">吃饭</h2>${P.filter(p=>p[4]==='food').map(field).join('')}
+ <h2 style="margin-top:16px">日常</h2><div class="grid2"><div>${P.filter(p=>p[4]==='other').slice(0,5).map(field).join('')}</div><div>${P.filter(p=>p[4]==='other').slice(5).map(field).join('')}</div></div>
+ <h2 style="margin-top:16px">每周超市清单</h2><div class="scroll"><table><tr><th>商品</th><th>单价</th><th>每周用量</th></tr>${BASKET.map(b=>`<tr><td>${b[1]}</td><td>$${val('bp_'+b[0]).toFixed(2)}</td><td>${num('bq_'+b[0],`aria-label="${b[1]} 用量"`)}</td></tr>`).join('')}</table></div>
+ <h2 style="margin-top:16px">价格数据</h2><p class="hint">标 <span class="est">估</span> 的没有直接来源。公交按出发地的公交公司收费，换乘免费（One Fare）；跨市且超过 22 公里时按 GO 火车算。</p>
+ <div class="scroll"><table><tr><th>项目</th><th>数值</th><th>来源 · 日期</th><th></th></tr>${P.filter(p=>p[4]==='price').map(p=>`<tr><td>${p[1]}${p[3]?`<br><small style="color:var(--sub)">${p[3]}</small>`:''}</td><td>${num(p[0],`aria-label="${p[1]}"`)}</td><td class="src">${srcCell(p[5])}</td><td>${S.v[p[0]]!==undefined?`<button class="btn sm" type="button" data-undo="${p[0]}">还原</button>`:''}</td></tr>`).join('')}</table></div>
+ <h2 style="margin-top:16px">各区数据</h2><p class="hint">房租为每月挂牌价，车险为年保费中位数。</p><div class="scroll"><table><tr><th>区</th>${AF.map(f=>`<th>${f[1]}</th>`).join('')}</tr>${sh.map(a=>`<tr><td>${a.zh}</td>${AF.map(([f])=>`<td>${num(`${a.k}_${f}`,`aria-label="${a.zh} ${f}"`)}${a.s[f]==='est'?'<span class="est">估</span>':''}</td>`).join('')}</tr>`).join('')}</table></div>
+ <p class="hint" style="margin-top:12px">房租来源：${['rentser','rentals'].map(srcCell).join('；')}。车险来源：${['mychoice','askthomas'].map(srcCell).join('；')}。多伦多各区一居室按 Rentals.ca 全市一居室均价 $2,220 和各区差距推算。</p>
+ <div class="acts"><button class="btn" type="button" id="resetAdv">高级设置全部还原</button></div></details>`}
+async function drawShare(){
+ const img=$('shareImg');if(!img)return;const a=selA(),c=calc(a),bd=badges(c),tl=tierOf(c.t,a);
+ try{await document.fonts?.ready}catch(e){}
+ const cv=document.createElement('canvas');cv.width=1080;cv.height=1350;const g=cv.getContext('2d'),F='"Noto Sans SC",sans-serif';
+ const rr=(x,y,w,h,r)=>{g.beginPath();g.roundRect?g.roundRect(x,y,w,h,r):g.rect(x,y,w,h);g.fill()};
+ g.fillStyle='#2f7cf6';g.fillRect(0,0,1080,1350);g.fillStyle='#dcebff';rr(60,60,960,1230,60);
+ g.fillStyle='#8fb6f2';[[140,880,120,260],[290,820,100,320],[700,860,130,280],[860,900,100,240]].forEach(r=>rr(...r,20));
+ g.fillStyle='#6d9be6';rr(520,640,26,500,13);g.beginPath();g.ellipse(533,800,46,26,0,0,7);g.fill();
+ g.fillStyle='#bcd8ff';g.fillRect(60,1140,960,150);
+ g.fillStyle='#1a1a1e';g.font=`500 44px ${F}`;g.fillText('我在多伦多的一个月',120,190);
+ g.fillStyle='#4b4d56';g.font=`400 38px ${F}`;g.fillText(`${persona()?.n||''} · 住${a.zh} · ${HOMES.find(h=>h[0]===S.home)[1]}`,120,260);
+ g.fillStyle='#2f7cf6';g.font=`700 170px ${F}`;g.fillText(money(c.t),110,460);
+ g.fillStyle='#4b4d56';g.font=`400 40px ${F}`;g.fillText('每月最可能花费',120,525);
+ g.fillStyle='#1a1a1e';g.font=`700 76px ${F}`;g.fillText(bd[0]||'多伦多生存者',120,660);
+ g.fillStyle='#4b4d56';g.font=`400 40px ${F}`;g.fillText(`最像「${tl}」`,120,725);
+ g.fillStyle='#1a1a1e';g.font=`500 34px ${F}`;g.fillText('smallcolorsese.github.io/MYLIFECOST',120,1235);
+ const u=cv.toDataURL('image/png');img.src=u;const dl=$('dl');if(dl)dl.href=u;
+ const cp=$('copy');if(cp)cp.dataset.t=`我在多伦多的一个月：${persona()?.n||''}，住${a.zh}，每月最可能花 ${money(c.t)}。称号「${bd[0]||'多伦多生存者'}」，最像「${tl}」。来算算你的：https://smallcolorsese.github.io/MYLIFECOST/`;
 }
-function route(){const on=location.hash==='#day';$('calc').hidden=on;$('day').hidden=!on;if(on){day();scrollTo(0,0)}}
-function all(){controls();results()}
+function save(){try{localStorage.setItem('tcc-v2',JSON.stringify({...S,pick:-1}))}catch(e){}}
+function render(keep){const y=scrollY;$('app').innerHTML=(V[S.step]||V.start)();if(S.step==='end')drawShare();save();scrollTo(0,keep?y:0)}
+function go(step){S.step=step;S.pick=-1;try{history.replaceState(null,'','#'+step)}catch(e){}render()}
+function setPersona(k){const p=PERSONAS.find(x=>x.k===k);S.persona=k;PK.forEach(x=>delete S.v[x]);['im','so','fn','cl'].forEach(x=>delete S.v[x]);Object.assign(S.v,p.v);S.home=p.home;S.car=p.car;S.lic=p.lic||'lt3';S.v.im=LICS.find(l=>l[0]===S.lic)[2];S.fare=p.fare;S.intl=p.intl;S.ask=p.ask;
+ S.dests=p.dests.map(d=>({...d,park:PL[d.p][4]}));S.ans={};S.sel=null}
+function liveUpdate(){save();if(S.step!=='end')return;const g=range(selA());$('endBig').textContent=money(g.c.t);$('endRange').innerHTML=`区间 ${money(g.lo)}–${money(g.hi)}　准确度 <span class="stars">${starTxt(stars())}</span>　一年约 ${money(g.c.t*12)}`;clearTimeout(liveUpdate.t);liveUpdate.t=setTimeout(drawShare,400)}
 function bind(){
  document.addEventListener('click',e=>{
-  const t=e.target.closest('button');if(!t)return;
-  const seg=t.closest('.seg');
-  if(seg){const v=t.dataset.v;if(seg.id==='segHome')S.home=v;else if(seg.id==='segMode')S.mode=v;else if(seg.id==='segFare')S.fare=v;all();return}
-  if(t.dataset.tier!==undefined){applyTier(S,+t.dataset.tier);all();return}
-  if(t.id==='goDay'){location.hash='day';return}
-  if(t.id==='back'){location.hash='';return}
-  if(t.id==='again'){day();return}
-  if(t.id==='copyDay'){navigator.clipboard?.writeText($('day').dataset.text).then(()=>$('copied').textContent='已复制',()=>$('copied').textContent='复制失败，请手动选择文字');return}
-  if(t.classList.contains('bar')){S.sel=t.dataset.k;results();return}
-  if(t.dataset.rm!==undefined){S.dests.splice(+t.dataset.rm,1);S.pick=-1;all();return}
-  if(t.dataset.pick!==undefined){S.pick=+t.dataset.pick;results();$('map').scrollIntoView({block:'center',behavior:'smooth'});return}
-  if(t.dataset.undo){delete S.v[t.dataset.undo];all();return}
-  if(t.id==='addDest'&&S.dests.length<4){S.dests.push({p:'uoft',days:1,park:PL.uoft[4]});all();return}
-  if(t.id==='resetAll'){S=structuredClone(DEF);all();return}
+  const m=e.target.closest('#pmap');
+  if(m&&S.pick>=0){const b=m.getBoundingClientRect(),d=S.dests[S.pick];d.p='custom';d.lat=+LY((e.clientY-b.top)/b.height*500).toFixed(4);d.lng=+LX((e.clientX-b.left)/b.width*600).toFixed(4);d.park=0;S.pick=-1;render(true);return}
+  const t=e.target.closest('button,a');if(!t)return;const d=t.dataset;
+  if(d.go){go(d.go);return}
+  if(d.persona){setPersona(d.persona);go('q2');return}
+  if(d.home){S.home=d.home;go('q4');return}
+  if(d.car){S.car=d.car;render(true);return}
+  if(d.lic){S.lic=d.lic;S.v.im=LICS.find(l=>l[0]===d.lic)[2];render(true);return}
+  if(d.k){S.sel=d.k;render(true);return}
+  if(d.rm!==undefined){S.dests.splice(+d.rm,1);S.pick=-1;render(true);return}
+  if(d.pick!==undefined){S.pick=+d.pick;render(true);return}
+  if(t.id==='addDest'&&S.dests.length<3){S.dests.push({p:'yorku',days:2,park:PL.yorku[4]});render(true);return}
+  if(d.sc){SCENES.find(x=>x.k===d.sc).ap(S,+d.i);render(true);return}
+  if(d.mq){const q=MQ.find(x=>x.k===d.mq);S.ans[q.k]=+d.i;S.v[q.k]=q.o[+d.i][2];if(MQ.every(x=>S.ans[x.k]!=null))S.ans.month=1;render(true);return}
+  if(t.id==='reroll'){S.seed=(S.seed*13+5)%97;render(true);return}
+  if(d.undo){delete S.v[d.undo];S.advOpen=1;render(true);return}
+  if(t.id==='resetAdv'){const keep={};[...PK,'im','om','op','cf','ht','so','fn','cl'].forEach(k=>{if(S.v[k]!==undefined)keep[k]=S.v[k]});const p=persona();S.v=keep;S.touched=0;S.advOpen=1;render(true);return}
+  if(t.id==='copy'){const tx=t.dataset.t||'';if(navigator.clipboard)navigator.clipboard.writeText(tx).then(()=>$('copied').textContent='已复制，可以发给朋友了',()=>$('copied').textContent='复制失败，请长按图片保存');return}
  });
- document.addEventListener('change',e=>{
-  const t=e.target;
-  if(t.id==='gta'){S.gta=t.checked;all();return}
-  if(t.classList.contains('dsel')){const d=S.dests[+t.dataset.i];d.p=t.value;if(t.value==='custom'){if(d.lat==null){d.lat=43.70;d.lng=-79.40}S.pick=+t.dataset.i}else{d.park=PL[t.value][4];if(S.pick===+t.dataset.i)S.pick=-1}all();if(S.pick>=0)$('map').scrollIntoView({block:'center',behavior:'smooth'});return}
-  if(t.dataset.k)controls(),results();
+ document.addEventListener('change',e=>{const t=e.target;
+  if(t.id==='gta'){S.gta=t.checked;render(true);return}
+  if(t.id==='fare'){S.fare=t.value;S.advOpen=1;S.touched=1;render(true);return}
+  if(t.classList.contains('dsel')){const d=S.dests[+t.dataset.i];d.p=t.value;if(t.value==='custom'){if(d.lat==null){d.lat=43.70;d.lng=-79.40}S.pick=+t.dataset.i}else{d.park=PL[t.value][4];S.pick=-1}render(true);return}
+  if(t.dataset.k||t.dataset.di!==undefined){if(S.step==='end'){S.advOpen=1;render(true)}}
  });
- document.addEventListener('input',e=>{
-  const t=e.target,v=parseFloat(t.value);
-  if(t.dataset.k){const k=t.dataset.k;if(t.value===''||!isFinite(v))return;if(v===D[k])delete S.v[k];else S.v[k]=v;t.classList.toggle('mod',S.v[k]!==undefined);results()}
-  else if(t.dataset.di!==undefined){if(!isFinite(v))return;S.dests[+t.dataset.di][t.dataset.f]=v;results()}
- });
- $('map').addEventListener('click',e=>{
-  if(S.pick<0)return;const m=$('map'),b=m.getBoundingClientRect();
-  const x=(e.clientX-b.left)/b.width*600,y=(e.clientY-b.top)/b.height*500;
-  const d=S.dests[S.pick];d.p='custom';d.lat=+LY(y).toFixed(4);d.lng=+LX(x).toFixed(4);S.pick=-1;all();
+ document.addEventListener('toggle',e=>{if(e.target.id==='adv'){S.advOpen=e.target.open?1:0;save()}},true);
+ document.addEventListener('input',e=>{const t=e.target,v=parseFloat(t.value);
+  if(t.id==='inc'){S.income=t.value;const c=calc(selA());$('incOut').innerHTML=isFinite(v)&&v>0?incTxt(v,c.t):'';save();return}
+  if(!isFinite(v))return;
+  if(t.dataset.k){const k=t.dataset.k;if(v===D[k])delete S.v[k];else S.v[k]=v;S.touched=1;t.classList.toggle('mod',S.v[k]!==undefined&&S.v[k]!==D[k]);liveUpdate()}
+  else if(t.dataset.di!==undefined){S.dests[+t.dataset.di][t.dataset.f]=v;if(S.step==='end')S.touched=1;liveUpdate()}
  });
  const tip=$('tip');
- $('rank').addEventListener('pointermove',e=>{const i=e.target.closest('i');if(i){tip.textContent=i.dataset.l;tip.style.opacity=1;tip.style.left=Math.min(e.clientX+12,innerWidth-200)+'px';tip.style.top=(e.clientY+14)+'px'}else tip.style.opacity=0});
- $('rank').addEventListener('pointerleave',()=>tip.style.opacity=0);
+ document.addEventListener('pointermove',e=>{const i=e.target.closest&&e.target.closest('#rank i');if(i){tip.textContent=i.dataset.l;tip.style.opacity=1;tip.style.left=Math.min(e.clientX+12,innerWidth-200)+'px';tip.style.top=(e.clientY+14)+'px'}else tip.style.opacity=0});
+ addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(V[h]&&h!==S.step){S.step=(!S.persona&&!['start','q1'].includes(h))?'q1':h;render()}});
 }
 function start(d){
  let st=d&&d.dests?d:null;
- if(!st){try{st=JSON.parse(localStorage.getItem('tcc-v1')||'null')}catch(e){}}
+ if(!st){try{st=JSON.parse(localStorage.getItem('tcc-v2')||'null')}catch(e){}}
  S={...structuredClone(DEF),...(st||{})};
  if(!Array.isArray(S.dests)||!S.dests.length)S.dests=structuredClone(DEF.dests);
  S.dests=S.dests.filter(x=>x&&(x.p==='custom'?isFinite(x.lat)&&isFinite(x.lng):PL[x.p]));if(!S.dests.length)S.dests=structuredClone(DEF.dests);
- if(typeof S.v!=='object'||!S.v)S.v={};
+ if(typeof S.v!=='object'||!S.v)S.v={};if(typeof S.ans!=='object'||!S.ans)S.ans={};
  S.pick=-1;
- bind();all();
- addEventListener('hashchange',route);route();
+ const h=location.hash.slice(1);if(V[h])S.step=h;
+ if(!V[S.step])S.step='start';
+ if(!S.persona&&!['start','q1'].includes(S.step))S.step='start';
+ bind();render();
  window.claude?.hot?.snapshot?.(()=>S);
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??null);
