@@ -38,6 +38,7 @@ h1{font-size:clamp(32px,6vw,46px);line-height:1.08;margin:0 0 12px}
 .opt{border:0;text-align:start;background:var(--field);color:var(--ink);border-radius:20px;padding:16px;cursor:pointer;font:inherit;min-height:56px;display:flex;gap:12px;align-items:center}
 .opt b{display:block;font-size:16px}.opt small{display:block;color:var(--sub);font-size:13px;line-height:1.45}
 .opt.on{background:var(--accsoft);box-shadow:inset 0 0 0 2px var(--acc)}
+.opts.live{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}.opts.live .opt{min-height:48px;padding:10px 14px}
 .opt svg{width:46px;height:46px;flex:none}
 .chip{display:inline-block;background:var(--card);border-radius:10px;padding:1px 8px;font-size:12px;color:var(--sub);margin-top:6px;font-variant-numeric:tabular-nums}
 .f{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
@@ -196,7 +197,7 @@ const TIERS=[
  {n:'奢靡',v:{om:18,op:60,cf:14,cp:8,dc:1.15,ph:85,ty:120,hc:120,cl:400,gy:180,fn:400,so:300}}
 ];
 const TK=[...new Set(TIERS.flatMap(t=>Object.keys(t.v)))];
-const DEF={step:'start',persona:null,home:'room',car:'no',lic:'lt3',fare:'adult',intl:0,ask:0,gta:false,dests:[{p:'uoft',days:5,park:20}],v:{},sel:null,pick:-1,ans:{},seed:7,income:'',touched:0,advOpen:0};
+const DEF={step:'start',persona:null,home:'room',car:'no',lic:'lt3',fare:'adult',intl:0,ask:0,gta:false,dests:[{p:'uoft',days:5,park:20}],v:{},sel:null,pick:-1,ans:{},seed:7,income:'',touched:0,advOpen:0,live:null};
 let S;
 const $=i=>document.getElementById(i);
 const val=k=>{const x=S.v[k];return x!==undefined&&isFinite(x)?x:D[k]};
@@ -286,7 +287,7 @@ function mapSvg(id,res){
 const avatar=c=>`<svg viewBox="0 0 46 46" aria-hidden="true"><rect width="46" height="46" rx="16" fill="${c}"/><circle cx="23" cy="18" r="8" fill="#ffe3c7"/><path d="M15 16q1-9 8-9t8 9q-4-4-8-4t-8 4z" fill="#2b2d35"/><path d="M10 42q2-13 13-13t13 13z" fill="#fff"/></svg>`;
 const HERO=`<svg viewBox="0 0 480 300" role="img" aria-label="多伦多天际线和小汽车的扁平插画"><rect width="480" height="300" fill="var(--sky)"/><circle cx="390" cy="66" r="32" fill="#ffd36b"/><path d="M0 215 Q120 178 240 205 T480 196 V300 H0Z" fill="var(--hill)"/><g fill="var(--bld)"><rect x="40" y="140" width="46" height="95" rx="8"/><rect x="96" y="112" width="40" height="123" rx="8"/><rect x="250" y="130" width="52" height="105" rx="8"/><rect x="312" y="155" width="40" height="80" rx="8"/><rect x="360" y="122" width="48" height="113" rx="8"/></g><g fill="var(--bld2)"><rect x="196" y="36" width="10" height="199" rx="5"/><ellipse cx="201" cy="100" rx="18" ry="10"/><rect x="198" y="16" width="6" height="28" rx="3"/><rect x="150" y="160" width="36" height="75" rx="8"/><rect x="216" y="174" width="28" height="61" rx="8"/></g><g fill="#fff" opacity=".75"><rect x="50" y="152" width="10" height="10" rx="3"/><rect x="66" y="152" width="10" height="10" rx="3"/><rect x="50" y="170" width="10" height="10" rx="3"/><rect x="262" y="142" width="10" height="10" rx="3"/><rect x="280" y="160" width="10" height="10" rx="3"/><rect x="372" y="134" width="10" height="10" rx="3"/><rect x="390" y="152" width="10" height="10" rx="3"/></g><rect x="0" y="246" width="480" height="54" fill="light-dark(#9aa3b5,#2a2f3a)"/><g fill="#fff" opacity=".8"><rect x="20" y="271" width="40" height="5" rx="2"/><rect x="110" y="271" width="40" height="5" rx="2"/><rect x="200" y="271" width="40" height="5" rx="2"/><rect x="380" y="271" width="40" height="5" rx="2"/></g><g transform="translate(270 222)"><path d="M10 30 Q14 8 40 6 H86 Q104 6 116 24 L132 28 Q142 30 142 42 V50 H6 V38 Q6 32 10 30Z" fill="var(--acc)"/><path d="M44 12 H82 Q94 12 102 24 H36 Q38 14 44 12Z" fill="light-dark(#e6f0ff,#9cc0ff)"/><circle cx="36" cy="52" r="13" fill="#2b2d35"/><circle cx="36" cy="52" r="5" fill="#d9dbe2"/><circle cx="112" cy="52" r="13" fill="#2b2d35"/><circle cx="112" cy="52" r="5" fill="#d9dbe2"/></g></svg>`;
 const persona=()=>PERSONAS.find(p=>p.k===S.persona);
-function best(){const r=areas().map(calc).sort((x,y)=>x.t-y.t);if(!r.some(x=>x.a.k===S.sel))S.sel=r[0].a.k;return r}
+function best(){if(S.live){const la=AREAS.find(a=>a.k===S.live);if(la){S.sel=la.k;if(!la.city)S.gta=true}else S.live=null}const r=areas().map(calc).sort((x,y)=>x.t-y.t);if(!r.some(x=>x.a.k===S.sel))S.sel=r[0].a.k;return r}
 function mini(){best();const g=range(selA());return `<div class="mini"><span>${esc(g.c.a.zh)} · 每月最可能</span><b>${money(g.c.t)}</b><span>${money(g.lo)}–${money(g.hi)} <span class="stars">${starTxt(stars())}</span></span></div>`}
 const dots=n=>`<div class="dots">${[0,1,2,3].map(i=>`<i class="${i<n?'f':''}"></i>`).join('')}</div>`;
 const SCENES=[
@@ -324,11 +325,13 @@ const incTxt=(inc,t)=>{const r=inc-t;return r>0?`每月结余 <b class="dn">${mo
 const V={
  start(){return `<div class="top"><h1>住在多伦多，<br>一个月要花多少钱？</h1><p>四张卡片，30 秒出你的第一个月支出。再过一天、快进一个月，拿一个属于你的称号。</p></div><div class="hero">${HERO}</div><div class="acts"><button class="btn pri" data-go="q1" type="button">开始模拟</button>${S.persona?`<button class="btn" data-go="result" type="button">继续上次的结果</button>`:''}</div><p class="hint">只算生活支出，不含学费。设置只保存在你自己的浏览器里。</p>`},
  q1(){return `<div class="top">${dots(1)}<p class="step">第 1 张，共 4 张</p><h1>你是哪种人？</h1><p>选一张最像你的，后面的默认值都从这里来。</p></div><div class="opts">${PERSONAS.map(p=>`<button type="button" class="opt${S.persona===p.k?' on':''}" data-persona="${p.k}">${avatar(p.c)}<span><b>${p.n}</b><small>${p.d}</small></span></button>`).join('')}</div>`},
- q2(){const opts=PLACES.map(p=>`<option value="${p[0]}">${p[1]}</option>`).join('')+'<option value="custom">在地图上点选…</option>';
+ q2(){best();const opts=PLACES.map(p=>`<option value="${p[0]}">${p[1]}</option>`).join('')+'<option value="custom">在地图上点选…</option>';
   return `<div class="top">${dots(2)}<p class="step">第 2 张，共 4 张</p><h1>你每周要去哪里？</h1><p>学校或上班的地方，每周去几天。可以再加地点。</p></div>
   <div class="card">${S.dests.map((d,i)=>`<div class="dest"><span class="no">${i+1}</span><select data-i="${i}" class="dsel" aria-label="地点 ${i+1}">${opts.replace(`value="${d.p}"`,`value="${d.p}" selected`)}</select><button class="icon" type="button" data-rm="${i}" aria-label="删除地点 ${i+1}"${S.dests.length<2?' disabled':''}>×</button><div class="o"><label>每周 <input type="number" data-di="${i}" data-f="days" value="${d.days}" min="0" max="7" step="1" aria-label="地点 ${i+1} 每周天数"> 天</label>${d.p==='custom'?`<button class="btn sm" type="button" data-pick="${i}">重新点选</button>`:''}</div></div>`).join('')}
   <div class="acts" style="margin-bottom:4px"><button class="btn" type="button" id="addDest"${S.dests.length>=3?' disabled':''}>添加地点</button></div>
   ${S.pick>=0?`<div class="pickmsg">点地图放置地点 ${S.pick+1}</div>`:''}${mapSvg('pmap')}</div>
+  <div class="card"><h2>你住在哪里？</h2><p class="hint">还没定就让我帮你比较所有区；已经住下或看好了房子，就选那个区，主数字和通勤都按它算。</p>
+  <div class="opts live"><button type="button" class="opt${!S.live?' on':''}" data-live=""><span><b>帮我比较所有区</b><small>默认住最省的那个</small></span></button>${AREAS.map(a=>`<button type="button" class="opt${S.live===a.k?' on':''}" data-live="${a.k}"><span><b>${a.zh}</b><small>${a.en}</small></span></button>`).join('')}</div></div>
   <div class="acts"><button class="btn" data-go="q1" type="button">上一步</button><button class="btn pri" data-go="q3" type="button">下一步</button></div>`},
  q3(){return `<div class="top">${dots(3)}<p class="step">第 3 张，共 4 张</p><h1>你想怎么住？</h1><p>这是影响最大的一题，合租和独居每月能差一千多。</p></div><div class="opts">${HOMES.map(h=>`<button type="button" class="opt${S.home===h[0]?' on':''}" data-home="${h[0]}"><span><b>${h[1]}</b><small>${h[2]}</small></span></button>`).join('')}</div><div class="acts"><button class="btn" data-go="q2" type="button">上一步</button></div>`},
  q4(){const car=S.car!=='no';return `<div class="top">${dots(4)}<p class="step">第 4 张，共 4 张</p><h1>你开车吗？</h1><p>影响第二大的一题。</p></div><div class="opts">${CARS.map(c=>`<button type="button" class="opt${S.car===c[0]?' on':''}" data-car="${c[0]}"><span><b>${c[1]}</b><small>${c[2]}</small></span></button>`).join('')}</div>
@@ -336,9 +339,9 @@ const V={
   <div class="acts"><button class="btn" data-go="q3" type="button">上一步</button><button class="btn pri" data-go="result" type="button">看我的第一个月</button></div>`},
  result(){const r=best(),g=range(selA()),max=r[r.length-1].t,p=persona();
   const close=r.length>1&&r[1].t-r[0].t<(g.hi-g.lo)/4;
-  return `<div class="top"><p class="step">${esc(p?p.n:'')} · ${HOMES.find(h=>h[0]===S.home)[1]} · ${CARS.find(c=>c[0]===S.car)[1]}</p><p>住在<b style="color:var(--ink)">${g.c.a.zh}</b>，每月最可能花</p><div class="big">${money(g.c.t)}</div><p class="range">区间 ${money(g.lo)}–${money(g.hi)}　准确度 <span class="stars">${starTxt(stars())}</span></p></div>
+  return `<div class="top"><p class="step">${esc(p?p.n:'')} · ${HOMES.find(h=>h[0]===S.home)[1]} · ${CARS.find(c=>c[0]===S.car)[1]}</p><p>${S.live?'你住在':'住在'}<b style="color:var(--ink)">${g.c.a.zh}</b>${!S.live&&g.c.a.k===r[0].a.k?'（最省）':''}，每月最可能花</p><div class="big">${money(g.c.t)}</div><p class="range">区间 ${money(g.lo)}–${money(g.hi)}　准确度 <span class="stars">${starTxt(stars())}</span></p><p class="range">${S.dests.map((d,i)=>`到${esc(dName(d))}单程约 ${Math.round(g.c.mins[i])} 分钟`).join('，')}（${S.car==='no'?'坐公交':'开车'}，估）</p></div>
   <div class="acts"><button class="btn pri" data-go="day" type="button">过一天，让它更准</button><button class="btn" data-go="end" type="button">直接看结算</button></div>
-  <div class="card"><h2>各区对比</h2><p class="hint">${close?`${r[0].a.zh}和${r[1].a.zh}差不多，差距小于你的估计误差。`:`最省的是${r[0].a.zh}。`}点一行换成住那里。小字是到地点 1 的单程时间（估）。</p>
+  <div class="card"><h2>${S.live?'如果住别的区':'各区对比'}</h2><p class="hint">${S.live?`你选定了${g.c.a.zh}，蓝色那行是你。`:''}${close?`${r[0].a.zh}和${r[1].a.zh}差不多，差距小于你的估计误差。`:`最省的是${r[0].a.zh}。`}点一行就改成住那里。小字是到地点 1 的单程时间（估）。</p>
   <div class="legend">${CATS.map(([c,l,v])=>`<span style="--c:var(${v})">${l}</span>`).join('')}</div>
   <div class="rows" id="rank">${r.map((x,i)=>`<button type="button" class="bar${x.a.k===S.sel?' on':''}" data-k="${x.a.k}"><b>${i+1}. ${x.a.zh}<small>单程 ${Math.round(x.mins[0])} 分钟</small></b><span class="track" style="width:${(x.t/max*100).toFixed(1)}%">${CATS.map(([c,l,v])=>`<i style="background:var(${v});flex:${x.p[c].toFixed(1)}" data-l="${l} ${money(x.p[c])}"></i>`).join('')}</span><span class="amt">${money(x.t)}</span></button>`).join('')}</div>
   <div class="f" style="margin-top:8px"><label for="gta">也比较周边城市<small>旺市、万锦、列治文山、密西沙加</small></label><input type="checkbox" id="gta" ${S.gta?'checked':''} style="width:24px;height:24px"></div></div>
@@ -418,7 +421,8 @@ function bind(){
   if(d.home){S.home=d.home;go('q4');return}
   if(d.car){S.car=d.car;render(true);return}
   if(d.lic){S.lic=d.lic;S.v.im=LICS.find(l=>l[0]===d.lic)[2];render(true);return}
-  if(d.k){S.sel=d.k;render(true);return}
+  if(d.live!==undefined){S.live=d.live||null;if(!S.live)S.sel=null;render(true);return}
+  if(d.k){S.sel=d.k;if(S.live)S.live=d.k;render(true);return}
   if(d.rm!==undefined){S.dests.splice(+d.rm,1);S.pick=-1;render(true);return}
   if(d.pick!==undefined){S.pick=+d.pick;render(true);return}
   if(t.id==='addDest'&&S.dests.length<3){S.dests.push({p:'yorku',days:2,park:PL.yorku[4]});render(true);return}
